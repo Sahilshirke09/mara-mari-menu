@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mara-Mari Juice Center | Digital Menu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            espresso: '#0F0A07',
+            roast: '#1A120D',
+            cream: '#FAF3E7',
+            amberGlow: '#F59E0B',
+            mintFresh: '#34D399',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0F0A07;
+      color: #FAF3E7;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient background glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(52, 211, 153, 0.08), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(180, 83, 9, 0.12), transparent 45%),
+        linear-gradient(180deg, #0F0A07 0%, #150E0A 50%, #0D0806 100%);
+    }
+
+    /* Subtle glassmorphism card */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 245, 230, 0.065), rgba(255, 245, 230, 0.025));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 232, 200, 0.11);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Staggered reveal animation after splash clears */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.menu-revealed .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .delay-1 { transition-delay: 0.05s; }
+    .delay-2 { transition-delay: 0.12s; }
+    .delay-3 { transition-delay: 0.19s; }
+    .delay-4 { transition-delay: 0.26s; }
+    .delay-5 { transition-delay: 0.33s; }
+    .delay-6 { transition-delay: 0.40s; }
+
+    /* Hide scrollbar for category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Splash overlay canvas */
+    #splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+
+    #splash-overlay.hidden-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Splash welcome text animation */
+    #splash-welcome {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    #splash-welcome.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Subtle pulse for CTA button */
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 8px 28px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 10px 36px rgba(245, 158, 11, 0.55); }
+    }
+    .cta-pulse {
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Active filter tab */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #0F0A07;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+    }
+
+    /* Highlighted search match */
+    .menu-item.hidden-item {
+      display: none;
+    }
+    .category-section.hidden-section {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- =========================================
+       DRAMATIC SPLASH & DRIP OPENING OVERLAY
+       ========================================= -->
+  <div id="splash-overlay" role="presentation">
+    <canvas id="splash-canvas"></canvas>
+
+    <!-- Splash Welcome Message -->
+    <div id="splash-welcome" class="relative z-10 text-center px-6 max-w-sm pointer-events-none">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-amber-100/90 mb-2">
+        Welcome to
+      </p>
+      <h2 class="font-serif text-4xl font-bold text-white leading-tight mb-3">
+        Mara-Mari<br /><span class="italic text-amber-200">Juice Center</span>
+      </h2>
+      <div class="w-12 h-0.5 bg-white/60 mx-auto mb-3 rounded-full"></div>
+      <p class="text-sm font-medium text-white/95 leading-relaxed">
+        Welcome to the shop where you meet pure freshness
+      </p>
+    </div>
+
+    <!-- Subtle Skip Button -->
+    <button
+      id="skip-splash-btn"
+      type="button"
+      class="absolute bottom-8 z-20 px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase text-cream/90 bg-black/35 backdrop-blur-md border border-white/20 hover:bg-black/55 active:scale-95 transition"
+      aria-label="Skip opening animation"
+    >
+      Tap to skip
+    </button>
+  </div>
+
+  <!-- =========================================
+       MAIN DIGITAL MENU CONTENT
+       ========================================= -->
+  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col px-4 pt-5 pb-28">
+
+    <!-- Top Utility Bar -->
+    <div class="flex items-center justify-between mb-4 reveal-item delay-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-amber-400/25">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[11px] font-semibold tracking-wider uppercase text-amber-200/90">Freshly Crafted</span>
+      </div>
+
+      <!-- Replay Splash Button -->
+      <button
+        id="replay-splash-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-cream/85 bg-white/5 border border-white/15 hover:bg-white/10 hover:border-amber-400/40 active:scale-95 transition"
+        title="Replay Splash Animation"
+      >
+        <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        Replay Splash
+      </button>
+    </div>
+
+    <!-- Brand Header -->
+    <header class="text-center mb-6 reveal-item delay-1">
+      <!-- Stylish Emblem -->
+      <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 p-[1.5px] shadow-lg shadow-amber-900/40">
+        <div class="w-full h-full rounded-[14px] bg-[#160E0A] flex items-center justify-center">
+          <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="font-serif text-3xl font-bold tracking-tight text-cream">
+        Mara-Mari <span class="italic text-amber-400">Juice Center</span>
+      </h1>
+      <p class="mt-1.5 text-sm text-cream/65">
+        Cold Coffee • Thick Shakes • Refreshing Mojitos
+      </p>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="relative mb-4 reveal-item delay-2">
+      <svg class="w-4 h-4 text-cream/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="menu-search"
+        type="text"
+        placeholder="Search coffee, Oreo, mojito..."
+        class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/12 text-sm text-cream placeholder:text-cream/40 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition"
+      />
+      <button
+        id="clear-search-btn"
+        type="button"
+        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cream/50 hover:text-cream text-xs px-1.5 py-0.5"
+        aria-label="Clear search"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 reveal-item delay-2" aria-label="Menu categories">
+      <button type="button" data-filter="all" class="tab-btn active shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
+        All Items
+      </button>
+      <button type="button" data-filter="coffee" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
+        ☕ Coffee
+      </button>
+      <button type="button" data-filter="milkshake" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
+        🍫 Milkshakes
+      </button>
+      <button type="button" data-filter="mojito" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
+        🌿 Mojitos
+      </button>
+    </nav>
+
+    <!-- No results message -->
+    <div id="no-results" class="hidden text-center py-10 glass-card rounded-2xl mb-6">
+      <p class="text-2xl mb-2">🔍</p>
+      <p class="text-sm font-medium text-cream/80">No matching drinks found.</p>
+      <p class="text-xs text-cream/50 mt-1">Try searching for coffee, shake, or mojito.</p>
+    </div>
+
+    <!-- Menu Categories Container -->
+    <main class="space-y-7 flex-1">
+
+      <!-- 1. COFFEE CATEGORY -->
+      <section class="category-section reveal-item delay-3" data-category="coffee">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-base">☕</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Coffee</h2>
+              <p class="text-[11px] text-amber-300/75 uppercase tracking-wider font-medium">Chilled &amp; Creamy</p>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-cream/45">3 items</span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Item 1 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="cold coffee regular" data-category="coffee">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-700/40 to-stone-900 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
+                🧋
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-[15px] text-cream truncate">Cold Coffee (Regular)</h3>
+                <p class="text-xs text-cream/55 mt-0.5">Smooth, frothy classic iced coffee</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹79
+              </span>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="chocolate coffee" data-category="coffee">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-900/50 to-stone-900 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
+                ☕
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-[15px] text-cream truncate">Chocolate Coffee</h3>
+                <p class="text-xs text-cream/55 mt-0.5">Rich cocoa blended with bold coffee</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹89
+              </span>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="hazelnut coffee" data-category="coffee">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-600/35 to-stone-900 border border-amber-400/30 flex items-center justify-center text-xl shrink-0">
+                🌰
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-semibold text-[15px] text-cream truncate">Hazelnut Coffee</h3>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold uppercase">Top</span>
+                </div>
+                <p class="text-xs text-cream/55 mt-0.5">Nutty aroma with velvety chilled finish</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹99
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CHOCOLATE MILKSHAKE CATEGORY -->
+      <section class="category-section reveal-item delay-4" data-category="milkshake">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-base">🍫</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Chocolate Milkshake</h2>
+              <p class="text-[11px] text-orange-300/80 uppercase tracking-wider font-medium">All ₹99 Each</p>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-cream/45">3 items</span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Item 1 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="chocolate shake milkshake" data-category="milkshake">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-900/60 to-stone-950 border border-orange-500/25 flex items-center justify-center text-xl shrink-0">
+                🍫
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-[15px] text-cream truncate">Chocolate Shake</h3>
+                <p class="text-xs text-cream/55 mt-0.5">Thick, indulgent dark chocolate blend</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹99
+              </span>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="oreo shake milkshake" data-category="milkshake">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-stone-700/60 to-stone-950 border border-white/15 flex items-center justify-center text-xl shrink-0">
+                🍪
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-semibold text-[15px] text-cream truncate">Oreo Shake</h3>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold uppercase">Fav</span>
+                </div>
+                <p class="text-xs text-cream/55 mt-0.5">Crushed Oreo cookies in creamy milk</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹99
+              </span>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="kitkat shake milkshake" data-category="milkshake">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-900/45 to-stone-950 border border-red-400/25 flex items-center justify-center text-xl shrink-0">
+                🥤
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-[15px] text-cream truncate">KitKat Shake</h3>
+                <p class="text-xs text-cream/55 mt-0.5">Crispy wafer crunch with silky chocolate</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
+                ₹99
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MOJITO CATEGORY -->
+      <section class="category-section reveal-item delay-5" data-category="mojito">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-base">🌿</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Mojito</h2>
+              <p class="text-[11px] text-emerald-300/80 uppercase tracking-wider font-medium">Icy &amp; Minty</p>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-cream/45">Special</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200 border-emerald-400/20" data-name="mojito any flavour mint lime" data-category="mojito">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600/35 to-teal-950 border border-emerald-400/30 flex items-center justify-center text-xl shrink-0">
+                🍹
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-[15px] text-cream truncate">Any Flavour</h3>
+                <p class="text-xs text-cream/55 mt-0.5">Sparkling mint-lime refresher of your choice</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm">
+                ₹99 only
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Stall / Owner Details Footer -->
+    <footer class="mt-10 glass-card rounded-2xl p-5 reveal-item delay-6">
+      <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-white/10">
+        <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
+        <h3 class="font-serif text-lg font-semibold text-cream">Stall Details</h3>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <!-- Owner -->
+        <div class="flex items-start gap-3">
+          <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Owner Name</p>
+            <p class="text-cream font-medium">Jagganath Sahu</p>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="flex items-start gap-3">
+          <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Contact</p>
+            <a href="tel:9082146774" class="text-emerald-300 font-semibold hover:underline">
+              9082146774
+            </a>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="flex items-start gap-3">
+          <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Address</p>
+            <p class="text-cream/85 leading-relaxed">
+              Balaji Angan, near Shop No. 23, beside NIFT College
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 pt-3 border-t border-white/10 text-center text-[11px] text-cream/40">
+        Prices inclusive of freshness • Visit us for instant chilled treats
+      </p>
+    </footer>
+  </div>
+
+  <!-- Floating Tap to Call / Order Action Bar -->
+  <div class="fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
+    <a
+      href="tel:9082146774"
+      class="pointer-events-auto cta-pulse inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-[#0F0A07] font-bold text-sm tracking-wide active:scale-95 transition"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+      Tap to Call / Order • 9082146774
+    </a>
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT: SPLASH ANIMATION & INTERACTION
+       ========================================= -->
+  <script>
+    (function () {
+      const overlay = document.getElementById('splash-overlay');
+      const canvas = document.getElementById('splash-canvas');
+      const ctx = canvas.getContext('2d');
+      const splashWelcome = document.getElementById('splash-welcome');
+      const skipBtn = document.getElementById('skip-splash-btn');
+      const replayBtn = document.getElementById('replay-splash-btn');
+
+      let animFrameId = null;
+      let startTime = 0;
+      let isAnimating = false;
+      const DURATION = 3050; // ~3.05 seconds total
+
+      // Dynamic drip columns & bubbles generated per run
+      let drips = [];
+      let droplets = [];
+      let bubbles = [];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSplashData() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        // Create wavy viscous drip columns across the screen width
+        const numDrips = Math.max(14, Math.floor(w / 26));
+        drips = [];
+        for (let i = 0; i <= numDrips; i++) {
+          drips.push({
+            speed: 0.72 + Math.random() * 0.95,
+            delay: Math.random() * 0.22,
+            amp: 12 + Math.random() * 34,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+
+        // Flying impact droplets
+        droplets = [];
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 60 + Math.random() * Math.max(w, h) * 0.55;
+          droplets.push({
+            sx: cx,
+            sy: cy,
+            tx: cx + Math.cos(angle) * dist,
+            ty: cy + Math.sin(angle) * dist,
+            r: 4 + Math.random() * 14,
+            fallSpeed: 0.4 + Math.random() * 0.9,
+            opacity: 0.75 + Math.random() * 0.25,
+          });
+        }
+
+        // Glossy bubbles suspended in the juice coat
+        bubbles = [];
+        for (let i = 0; i < 36; i++) {
+          bubbles.push({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.92,
+            r: 3 + Math.random() * 13,
+            speedFactor: 0.8 + Math.random() * 0.5,
+          });
+        }
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInQuad(t) {
+        return t * t;
+      }
+
+      function drawFrame(now) {
+        if (!isAnimating) return;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const elapsed = Math.max(0, now - startTime);
+        const t = Math.min(elapsed / DURATION, 1);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Phase timings:
+        // 0.00 - 0.14 : Energetic splash impact expanding onto the lens
+        // 0.14 - 0.30 : Brief glossy hold (~0.5s) covering the screen
+        // 0.30 - 1.00 : Viscous downward drip slipping off the glass
+
+        if (t < 0.16) {
+          // Expanding splash hit
+          const p = easeOutCubic(t / 0.16);
+          const maxR = Math.hypot(w, h) * 0.78;
+          const cx = w * 0.5;
+          const cy = h * 0.44;
+
+          // Rich citrus-amber / mango-orange / berry-caramel radial gradient
+          const outerR = Math.max(10, maxR * p + 40);
+          const grad = ctx.createRadialGradient(cx * 0.85, cy * 0.75, 10, cx, cy, outerR);
+          grad.addColorStop(0, '#FFB703');
+          grad.addColorStop(0.45, '#FB8500');
+          grad.addColorStop(0.82, '#D64527');
+          grad.addColorStop(1, '#7A1C16');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          const lobes = 24;
+          for (let i = 0; i <= lobes; i++) {
+            const ang = (i / lobes) * Math.PI * 2;
+            const wobble = 1 + 0.18 * Math.sin(ang * 5 + p * 3) + 0.09 * Math.cos(ang * 9);
+            const r = maxR * p * wobble;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Flying droplets burst
+          droplets.forEach(d => {
+            const dx = d.sx + (d.tx - d.sx) * p;
+            const dy = d.sy + (d.ty - d.sy) * p;
+            ctx.fillStyle = `rgba(255, 145, 0, ${d.opacity})`;
+            ctx.beginPath();
+            ctx.arc(dx, dy, d.r * (0.6 + 0.4 * p), 0, Math.PI * 2);
+            ctx.fill();
+
+            // Specular highlight on droplet
+            ctx.fillStyle = `rgba(255, 250, 230, ${d.opacity * 0.65})`;
+            ctx.beginPath();
+            ctx.arc(dx - d.r * 0.28, dy - d.r * 0.28, d.r * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          // Full liquid coat slipping down from the top with wavy viscous drips
+          const dripRaw = Math.max(0, (t - 0.28) / 0.72);
+          const dripEase = easeInQuad(dripRaw);
+
+          // Main top edge receding downward
+          const step = w / (drips.length - 1);
+
+          // Liquid gradient (amber mango to deep caramel berry)
+          const grad = ctx.createLinearGradient(0, dripEase * h * 0.5, 0, h);
+          grad.addColorStop(0, '#FFB703');
+          grad.addColorStop(0.45, '#FB8500');
+          grad.addColorStop(0.85, '#C83E25');
+          grad.addColorStop(1, '#6B1712');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+
+          // Draw top wavy edge that slides down off the screen
+          const topPoints = [];
+          for (let i = 0; i < drips.length; i++) {
+            const d = drips[i];
+            const localT = Math.max(0, Math.min(1, (dripRaw - d.delay) / (1 - d.delay)));
+            const y = easeInQuad(localT) * d.speed * (h + 180) - 20 + Math.sin(d.phase + dripRaw * 6) * d.amp * (1 - localT * 0.4);
+            topPoints.push({ x: i * step, y });
+          }
+
+          // Start from bottom-left, go up to top-left, curve across top edge, down to bottom-right
+          ctx.moveTo(-10, h + 10);
+          ctx.lineTo(-10, topPoints[0].y);
+
+          for (let i = 0; i < topPoints.length - 1; i++) {
+            const p0 = topPoints[i];
+            const p1 = topPoints[i + 1];
+            const midX = (p0.x + p1.x) / 2;
+            const midY = (p0.y + p1.y) / 2;
+            ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
+          }
+
+          const last = topPoints[topPoints.length - 1];
+          ctx.lineTo(w + 10, last.y);
+          ctx.lineTo(w + 10, h + 10);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle glossy glass specular sheen across the liquid
+          ctx.save();
+          ctx.clip();
+          const sheen = ctx.createLinearGradient(0, 0, w, h * 0.8);
+          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+          sheen.addColorStop(0.25, 'rgba(255, 255, 255, 0.04)');
+          sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)');
+          sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = sheen;
+          ctx.fillRect(0, 0, w, h);
+
+          // Bubbles moving down with the liquid
+          bubbles.forEach(b => {
+            const by = b.y + dripEase * h * 1.15 * b.speedFactor;
+            ctx.strokeStyle = 'rgba(255, 248, 225, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.fillStyle = 'rgba(255, 235, 190, 0.16)';
+            ctx.beginPath();
+            ctx.arc(b.x, by, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.beginPath();
+            ctx.arc(b.x - b.r * 0.32, by - b.r * 0.32, b.r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          // Trailing thin streaks dripping slowly down the glass
+          if (dripRaw > 0.05) {
+            droplets.slice(0, 18).forEach((d, idx) => {
+              const x = (idx / 17) * w;
+              const y = easeInQuad(dripRaw) * (h + 220) * d.fallSpeed + 30;
+              const len = 35 + d.r * 5;
+              const streakGrad = ctx.createLinearGradient(x, y - len, x, y);
+              streakGrad.addColorStop(0, 'rgba(251, 133, 0, 0)');
+              streakGrad.addColorStop(1, 'rgba(255, 162, 0, 0.75)');
+              ctx.strokeStyle = streakGrad;
+              ctx.lineWidth = Math.max(2, d.r * 0.45);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(x, y - len);
+              ctx.lineTo(x, y);
+              ctx.stroke();
+
+              ctx.fillStyle = 'rgba(255, 183, 3, 0.85)';
+              ctx.beginPath();
+              ctx.arc(x, y, Math.max(2.5, d.r * 0.35), 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // Start revealing the menu underneath once liquid starts slipping well down
+          if (t > 0.55) {
+            document.body.classList.add('menu-revealed');
+          }
+        }
+
+        // Fade welcome text in right as the splash hits, fade out as the juice slips away
+        if (t >= 0.08 && t < 0.58) {
+          splashWelcome.classList.add('visible');
+        } else {
+          splashWelcome.classList.remove('visible');
+        }
+
+        if (t < 1) {
+          animFrameId = requestAnimationFrame(drawFrame);
+        } else {
+          finishSplash();
+        }
+      }
+
+      function startSplash() {
+        cancelAnimationFrame(animFrameId);
+        resizeCanvas();
+        initSplashData();
+        splashWelcome.classList.remove('visible');
+        document.body.classList.remove('menu-revealed');
+        overlay.classList.remove('hidden-overlay');
+        isAnimating = true;
+        startTime = performance.now();
+        animFrameId = requestAnimationFrame(drawFrame);
+      }
+
+      function finishSplash() {
+        isAnimating = false;
+        cancelAnimationFrame(animFrameId);
+        splashWelcome.classList.remove('visible');
+        document.body.classList.add('menu-revealed');
+        overlay.classList.add('hidden-overlay');
+      }
+
+      // Skip & Replay handlers
+      skipBtn.addEventListener('click', finishSplash);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target === canvas) {
+          finishSplash();
+        }
+      });
+      replayBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        startSplash();
+      });
+
+      window.addEventListener('resize', () => {
+        if (isAnimating) resizeCanvas();
+      });
+
+      // Start on initial load
+      window.addEventListener('load', startSplash);
+
+      // =========================================
+      // CATEGORY FILTERING & SEARCH LOGIC
+      // =========================================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const sections = document.querySelectorAll('.category-section');
+      const items = document.querySelectorAll('.menu-item');
+      const searchInput = document.getElementById('menu-search');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const noResults = document.getElementById('no-results');
+
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+        let totalVisible = 0;
+
+        sections.forEach(section => {
+          const cat = section.dataset.category;
+          const catMatches = activeFilter === 'all' || activeFilter === cat;
+          let visibleInSection = 0;
+
+          const sectionItems = section.querySelectorAll('.menu-item');
+          sectionItems.forEach(item => {
+            const name = item.dataset.name.toLowerCase();
+            const matchesSearch = !query || name.includes(query);
+            const show = catMatches && matchesSearch;
+            item.classList.toggle('hidden-item', !show);
+            if (show) {
+              visibleInSection++;
+              totalVisible++;
+            }
+          });
+
+          section.classList.toggle('hidden-section', visibleInSection === 0);
+        });
+
+        noResults.classList.toggle('hidden', totalVisible > 0);
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        applyFilters();
+        searchInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
