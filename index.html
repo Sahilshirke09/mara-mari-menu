@@ -365,7 +365,7 @@
 
       // Default payment settings (synced online for all customers)
       let paymentSettings = {
-        upiId: 'jagannathsahoo05081995@okhdfc',
+        upiId: 'jagannathsahoo05081995-1@okhdfcbank',
         qrDataUrl: ''
       };
       try {
@@ -373,7 +373,7 @@
         if (savedPay) {
           const parsed = JSON.parse(savedPay);
           paymentSettings = {
-            upiId: parsed.upiId || 'jagannathsahoo05081995@okhdfc',
+            upiId: parsed.upiId || 'jagannathsahoo05081995-1@okhdfcbank',
             qrDataUrl: parsed.qrDataUrl || ''
           };
         }
@@ -829,7 +829,7 @@
         if (totalAmt <= 0) return;
 
         const names = lines.map((l) => `${l.item.name} x${l.qty}`);
-        const upiId = paymentSettings.upiId || 'jagannathsahoo05081995@okhdfc';
+        const upiId = paymentSettings.upiId || 'jagannathsahoo05081995-1@okhdfcbank';
         const note = encodeURIComponent(`Mara-Mari Order: ${names.join(', ')}`);
         const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${totalAmt}&cu=INR&tn=${note}`;
         window.location.href = upiUrl;
@@ -971,7 +971,7 @@
       });
 
       savePaymentBtn.addEventListener('click', () => {
-        paymentSettings.upiId = adminUpiInput.value.trim() || 'jagannathsahoo05081995@okhdfc';
+        paymentSettings.upiId = adminUpiInput.value.trim() || 'jagannathsahoo05081995-1@okhdfcbank';
         savePaymentToStorage();
         showToast('Payment settings saved!');
       });
