@@ -236,6 +236,9 @@
           Go for Payment ↗
         </button>
       </div>
+      <p class="text-[11px] text-amber-200/60 text-center leading-relaxed">
+        If your UPI app doesn't open or declines the browser link, open GPay/PhonePe directly and scan the shop's counter QR code.
+      </p>
     </div>
   </div>
 
@@ -825,14 +828,20 @@
           return;
         }
         upiPermissionError.classList.add('hidden');
-        const { totalAmt, lines } = getCartSummary();
+        const { totalAmt } = getCartSummary();
         if (totalAmt <= 0) return;
 
-        const names = lines.map((l) => `${l.item.name} x${l.qty}`);
-        const upiId = paymentSettings.upiId || 'jagannathsahoo05081995-1@okhdfcbank';
-        const note = encodeURIComponent(`Mara-Mari Order: ${names.join(', ')}`);
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${totalAmt}&cu=INR&tn=${note}`;
-        window.location.href = upiUrl;
+        const upiId = (paymentSettings.upiId || 'jagannathsahoo05081995-1@okhdfcbank').trim();
+        const amount = Number(totalAmt).toFixed(2);
+        // Clean UPI deep link (no long tn= note, which often triggers declines on personal UPI IDs)
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${amount}&cu=INR`;
+
+        const link = document.createElement('a');
+        link.href = upiUrl;
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       });
 
       // ---------- OWNER LOGIN & ADMIN PANEL ----------
