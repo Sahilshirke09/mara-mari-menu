@@ -2,1046 +2,569 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mara-Mari Juice Center | Digital Menu</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mara-Mari Juice Center — Digital Menu</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            espresso: '#0F0A07',
-            roast: '#1A120D',
-            cream: '#FAF3E7',
-            amberGlow: '#F59E0B',
-            mintFresh: '#34D399',
-          }
-        }
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f0a07;
+      color: #f8f1e7;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a120d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 9999px;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
-  </script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #0F0A07;
-      color: #FAF3E7;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    /* Ambient background glow */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(52, 211, 153, 0.08), transparent 36%),
-        radial-gradient(circle at 50% 90%, rgba(180, 83, 9, 0.12), transparent 45%),
-        linear-gradient(180deg, #0F0A07 0%, #150E0A 50%, #0D0806 100%);
-    }
-
-    /* Subtle glassmorphism card */
-    .glass-card {
-      background: linear-gradient(145deg, rgba(255, 245, 230, 0.065), rgba(255, 245, 230, 0.025));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 232, 200, 0.11);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
-    }
-
-    .glass-card:hover {
-      border-color: rgba(245, 158, 11, 0.35);
-      transform: translateY(-2px);
-    }
-
-    /* Staggered reveal animation after splash clears */
-    .reveal-item {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    body.menu-revealed .reveal-item {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .delay-1 { transition-delay: 0.05s; }
-    .delay-2 { transition-delay: 0.12s; }
-    .delay-3 { transition-delay: 0.19s; }
-    .delay-4 { transition-delay: 0.26s; }
-    .delay-5 { transition-delay: 0.33s; }
-    .delay-6 { transition-delay: 0.40s; }
-
-    /* Hide scrollbar for category pills */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Splash overlay canvas */
-    #splash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.35s ease;
-    }
-
-    #splash-overlay.hidden-overlay {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #splash-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Splash welcome text animation */
-    #splash-welcome {
-      opacity: 0;
-      transform: translateY(14px) scale(0.96);
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
-    }
-
-    #splash-welcome.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    /* Subtle pulse for CTA button */
-    @keyframes softPulse {
-      0%, 100% { box-shadow: 0 8px 28px rgba(245, 158, 11, 0.35); }
-      50% { box-shadow: 0 10px 36px rgba(245, 158, 11, 0.55); }
-    }
-    .cta-pulse {
-      animation: softPulse 2.8s ease-in-out infinite;
-    }
-
-    /* Active filter tab */
-    .tab-btn.active {
-      background: linear-gradient(135deg, #F59E0B, #D97706);
-      color: #0F0A07;
-      border-color: transparent;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
-    }
-
-    /* Highlighted search match */
-    .menu-item.hidden-item {
-      display: none;
-    }
-    .category-section.hidden-section {
-      display: none;
-    }
-
-    /* Admin Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(10, 6, 4, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .toast-msg {
-      position: fixed;
-      top: 1.25rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      z-index: 300;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .toast-msg.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .animate-fade-up {
+      animation: fadeInUp 0.45s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <!-- Ambient Background -->
-  <div class="ambient-bg" aria-hidden="true"></div>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- =========================================
-       DRAMATIC SPLASH & DRIP OPENING OVERLAY
-       ========================================= -->
-  <div id="splash-overlay" role="presentation">
-    <canvas id="splash-canvas"></canvas>
+  <!-- ==================== SPLASH & DRIP OVERLAY ==================== -->
+  <div id="splash-overlay" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0f0a07] transition-opacity duration-500">
+    <canvas id="splash-canvas" class="absolute inset-0 w-full h-full"></canvas>
 
-    <!-- Splash Welcome Message -->
-    <div id="splash-welcome" class="relative z-10 text-center px-6 max-w-sm pointer-events-none">
-      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-amber-100/90 mb-2">
-        Welcome to
-      </p>
-      <h2 class="font-serif text-4xl font-bold text-white leading-tight mb-3">
-        Mara-Mari<br /><span class="italic text-amber-200">Juice Center</span>
-      </h2>
-      <div class="w-12 h-0.5 bg-white/60 mx-auto mb-3 rounded-full"></div>
-      <p class="text-sm font-medium text-white/95 leading-relaxed">
+    <!-- Welcome Text Over Splash -->
+    <div id="splash-welcome" class="relative z-10 px-6 text-center pointer-events-none opacity-0 transition-opacity duration-500 max-w-md mx-auto">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-amber-300/30 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-4 shadow-lg">
+        <span>🥭</span> Fresh &amp; Chilled
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)] leading-tight">
+        Welcome to<br />
+        <span class="text-amber-200">Mara-Mari Juice Center</span>
+      </h1>
+      <p class="mt-3 text-sm sm:text-base font-medium text-amber-50/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] leading-relaxed">
         Welcome to the shop where you meet pure freshness
       </p>
     </div>
 
-    <!-- Subtle Skip Button -->
+    <!-- Tap to Skip Button -->
     <button
       id="skip-splash-btn"
       type="button"
-      class="absolute bottom-8 z-20 px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase text-cream/90 bg-black/35 backdrop-blur-md border border-white/20 hover:bg-black/55 active:scale-95 transition"
-      aria-label="Skip opening animation"
+      class="absolute bottom-8 right-6 z-20 px-4 py-2 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/25 text-white text-xs font-semibold tracking-wide transition active:scale-95 shadow-lg"
     >
-      Tap to skip
+      Tap to skip →
     </button>
   </div>
 
-  <!-- =========================================
-       MAIN DIGITAL MENU CONTENT
-       ========================================= -->
-  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col px-4 pt-5 pb-28">
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="app-content" class="min-h-screen flex flex-col pb-28">
 
-    <!-- Top Utility Bar -->
-    <div class="flex items-center justify-between mb-4 reveal-item delay-1">
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-amber-400/25">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-[11px] font-semibold tracking-wider uppercase text-amber-200/90">Freshly Crafted</span>
-      </div>
-
-      <!-- Replay Splash Button -->
-      <button
-        id="replay-splash-btn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-cream/85 bg-white/5 border border-white/15 hover:bg-white/10 hover:border-amber-400/40 active:scale-95 transition"
-        title="Replay Splash Animation"
-      >
-        <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-        Replay Splash
-      </button>
-    </div>
-
-    <!-- Brand Header -->
-    <header class="text-center mb-6 reveal-item delay-1">
-      <!-- Stylish Emblem -->
-      <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 p-[1.5px] shadow-lg shadow-amber-900/40">
-        <div class="w-full h-full rounded-[14px] bg-[#160E0A] flex items-center justify-center">
-          <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-            <line x1="6" y1="2" x2="6" y2="4" />
-            <line x1="10" y1="2" x2="10" y2="4" />
-            <line x1="14" y1="2" x2="14" y2="4" />
-          </svg>
-        </div>
-      </div>
-
-      <h1 class="font-serif text-3xl font-bold tracking-tight text-cream">
-        Mara-Mari <span class="italic text-amber-400">Juice Center</span>
-      </h1>
-      <p class="mt-1.5 text-sm text-cream/65">
-        Cold Coffee • Thick Shakes • Refreshing Mojitos
-      </p>
-    </header>
-
-    <!-- Search Bar -->
-    <div class="relative mb-4 reveal-item delay-2">
-      <svg class="w-4 h-4 text-cream/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
-      <input
-        id="menu-search"
-        type="text"
-        placeholder="Search coffee, Oreo, mojito..."
-        class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/12 text-sm text-cream placeholder:text-cream/40 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition"
-      />
-      <button
-        id="clear-search-btn"
-        type="button"
-        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cream/50 hover:text-cream text-xs px-1.5 py-0.5"
-        aria-label="Clear search"
-      >
-        ✕
-      </button>
-    </div>
-
-    <!-- Category Filter Tabs -->
-    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 reveal-item delay-2" aria-label="Menu categories">
-      <button type="button" data-filter="all" class="tab-btn active shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
-        All Items
-      </button>
-      <button type="button" data-filter="coffee" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
-        ☕ Coffee
-      </button>
-      <button type="button" data-filter="milkshake" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
-        🍫 Milkshakes
-      </button>
-      <button type="button" data-filter="mojito" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold border border-white/15 bg-white/5 text-cream/85 transition active:scale-95">
-        🌿 Mojitos
-      </button>
-    </nav>
-
-    <!-- No results message -->
-    <div id="no-results" class="hidden text-center py-10 glass-card rounded-2xl mb-6">
-      <p class="text-2xl mb-2">🔍</p>
-      <p class="text-sm font-medium text-cream/80">No matching drinks found.</p>
-      <p class="text-xs text-cream/50 mt-1">Try searching for coffee, shake, or mojito.</p>
-    </div>
-
-    <!-- Tip banner for ordering -->
-    <div class="mb-4 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 flex items-center gap-2 text-[11px] text-amber-200/90 reveal-item delay-2">
-      <span>🛒</span>
-      <span>Tap <strong>+ Add</strong> on any drink to build your order &amp; pay directly via UPI!</span>
-    </div>
-
-    <!-- Menu Categories Container -->
-    <main class="space-y-7 flex-1">
-
-      <!-- 1. COFFEE CATEGORY -->
-      <section class="category-section reveal-item delay-3" data-category="coffee">
-        <div class="flex items-center justify-between mb-3 px-1">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-base">☕</span>
-            <div>
-              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Coffee</h2>
-              <p class="text-[11px] text-amber-300/75 uppercase tracking-wider font-medium">Chilled &amp; Creamy</p>
-            </div>
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#0f0a07]/85 backdrop-blur-xl border-b border-amber-900/40">
+      <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 flex items-center justify-center text-xl shadow-lg shadow-amber-900/40 shrink-0">
+            🥤
           </div>
-          <span class="text-xs font-medium text-cream/45">3 items</span>
-        </div>
-
-        <div class="space-y-3">
-          <!-- Item 1 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="cold coffee regular" data-category="coffee">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-700/40 to-stone-900 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
-                🧋
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-[15px] text-cream truncate">Cold Coffee (Regular)</h3>
-                <p class="text-xs text-cream/55 mt-0.5">Smooth, frothy classic iced coffee</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹79
-              </span>
-            </div>
-          </div>
-
-          <!-- Item 2 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="chocolate coffee" data-category="coffee">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-900/50 to-stone-900 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
-                ☕
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-[15px] text-cream truncate">Chocolate Coffee</h3>
-                <p class="text-xs text-cream/55 mt-0.5">Rich cocoa blended with bold coffee</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹89
-              </span>
-            </div>
-          </div>
-
-          <!-- Item 3 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="hazelnut coffee" data-category="coffee">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-600/35 to-stone-900 border border-amber-400/30 flex items-center justify-center text-xl shrink-0">
-                🌰
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h3 class="font-semibold text-[15px] text-cream truncate">Hazelnut Coffee</h3>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold uppercase">Top</span>
-                </div>
-                <p class="text-xs text-cream/55 mt-0.5">Nutty aroma with velvety chilled finish</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹99
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. CHOCOLATE MILKSHAKE CATEGORY -->
-      <section class="category-section reveal-item delay-4" data-category="milkshake">
-        <div class="flex items-center justify-between mb-3 px-1">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-base">🍫</span>
-            <div>
-              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Chocolate Milkshake</h2>
-              <p class="text-[11px] text-orange-300/80 uppercase tracking-wider font-medium">All ₹99 Each</p>
-            </div>
-          </div>
-          <span class="text-xs font-medium text-cream/45">3 items</span>
-        </div>
-
-        <div class="space-y-3">
-          <!-- Item 1 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="chocolate shake milkshake" data-category="milkshake">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-900/60 to-stone-950 border border-orange-500/25 flex items-center justify-center text-xl shrink-0">
-                🍫
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-[15px] text-cream truncate">Chocolate Shake</h3>
-                <p class="text-xs text-cream/55 mt-0.5">Thick, indulgent dark chocolate blend</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹99
-              </span>
-            </div>
-          </div>
-
-          <!-- Item 2 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="oreo shake milkshake" data-category="milkshake">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-stone-700/60 to-stone-950 border border-white/15 flex items-center justify-center text-xl shrink-0">
-                🍪
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h3 class="font-semibold text-[15px] text-cream truncate">Oreo Shake</h3>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold uppercase">Fav</span>
-                </div>
-                <p class="text-xs text-cream/55 mt-0.5">Crushed Oreo cookies in creamy milk</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹99
-              </span>
-            </div>
-          </div>
-
-          <!-- Item 3 -->
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200" data-name="kitkat shake milkshake" data-category="milkshake">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-900/45 to-stone-950 border border-red-400/25 flex items-center justify-center text-xl shrink-0">
-                🥤
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-[15px] text-cream truncate">KitKat Shake</h3>
-                <p class="text-xs text-cream/55 mt-0.5">Crispy wafer crunch with silky chocolate</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm">
-                ₹99
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. MOJITO CATEGORY -->
-      <section class="category-section reveal-item delay-5" data-category="mojito">
-        <div class="flex items-center justify-between mb-3 px-1">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-base">🌿</span>
-            <div>
-              <h2 class="font-serif text-xl font-semibold text-cream leading-tight">Mojito</h2>
-              <p class="text-[11px] text-emerald-300/80 uppercase tracking-wider font-medium">Icy &amp; Minty</p>
-            </div>
-          </div>
-          <span class="text-xs font-medium text-cream/45">Special</span>
-        </div>
-
-        <div class="space-y-3">
-          <div class="menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200 border-emerald-400/20" data-name="mojito any flavour mint lime" data-category="mojito">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600/35 to-teal-950 border border-emerald-400/30 flex items-center justify-center text-xl shrink-0">
-                🍹
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-[15px] text-cream truncate">Any Flavour</h3>
-                <p class="text-xs text-cream/55 mt-0.5">Sparkling mint-lime refresher of your choice</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm">
-                ₹99 only
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Stall / Owner Details Footer -->
-    <footer class="mt-10 glass-card rounded-2xl p-5 reveal-item delay-6">
-      <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-white/10">
-        <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
-        <h3 class="font-serif text-lg font-semibold text-cream">Stall Details</h3>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <!-- Owner -->
-        <div class="flex items-start gap-3">
-          <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Owner Name</p>
-            <p class="text-cream font-medium">Jagganath Sahu</p>
-          </div>
-        </div>
-
-        <!-- Contact -->
-        <div class="flex items-start gap-3">
-          <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Contact</p>
-            <a href="tel:9082146774" class="text-emerald-300 font-semibold hover:underline">
-              9082146774
-            </a>
-          </div>
-        </div>
-
-        <!-- Address -->
-        <div class="flex items-start gap-3">
-          <svg class="w-4 h-4 text-amber-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-cream/45 font-semibold">Address</p>
-            <p class="text-cream/85 leading-relaxed">
-              Balaji Angan, near Shop No. 23, beside NIFT College
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-50 truncate">
+              Mara-Mari Juice Center
+            </h1>
+            <p class="text-[11px] sm:text-xs text-amber-300/80 font-medium truncate">
+              Pure Freshness • Coffee, Shakes &amp; Mojitos
             </p>
           </div>
         </div>
+        <button
+          id="replay-splash-btn"
+          type="button"
+          class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-semibold transition active:scale-95"
+        >
+          ↻ Replay Splash
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 space-y-5">
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400/70 text-sm">🔍</span>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search coffee, milkshake, mojito..."
+          class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#1b120d] border border-amber-900/50 text-amber-50 placeholder-amber-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/60 transition"
+        />
       </div>
 
-      <p class="mt-4 pt-3 border-t border-white/10 text-center text-[11px] text-cream/40">
-        Prices inclusive of freshness • Visit us for instant chilled treats
-      </p>
+      <!-- Category Filter Tabs -->
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <!-- Populated by JS -->
+      </div>
 
-      <!-- Discreet Owner Login Button -->
-      <div class="mt-3 text-center">
-        <button
-          id="open-admin-btn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-cream/55 hover:text-amber-300 bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 transition"
-        >
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          Owner Login
-        </button>
+      <!-- Menu List -->
+      <section id="menu-container" class="space-y-6">
+        <!-- Populated by JS -->
+      </section>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-12 px-4 rounded-3xl bg-[#1b120d] border border-amber-900/40">
+        <p class="text-3xl mb-2">🍹</p>
+        <p class="text-amber-100 font-semibold">No drinks found</p>
+        <p class="text-xs text-amber-200/60 mt-1">Try another search term or category.</p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 border-t border-amber-900/40 bg-[#140d09]">
+      <div class="max-w-3xl mx-auto px-4 py-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p class="text-sm font-bold text-amber-100">Mara-Mari Juice Center</p>
+            <p class="text-xs text-amber-200/70">Owner: <span class="text-amber-100 font-medium">Jagganath Sahu</span></p>
+            <p class="text-xs text-amber-200/70">📍 Balaji Angan, near Shop No.23, beside NIFT College</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              href="tel:9082146774"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#120b07] text-xs font-extrabold shadow-lg shadow-amber-900/30 transition active:scale-95"
+            >
+              📞 Call 9082146774
+            </a>
+            <button
+              id="open-admin-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#241811] hover:bg-[#2f2017] border border-amber-800/50 text-amber-200/90 text-xs font-semibold transition active:scale-95"
+            >
+              🔒 Owner Login
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-200/40 text-center pt-2 border-t border-amber-900/30">
+          Crafted fresh to order • Scan QR anytime to view our latest menu
+        </p>
       </div>
     </footer>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-msg" class="toast-msg px-4 py-2.5 rounded-full bg-emerald-500 text-[#0F0A07] text-xs font-bold shadow-lg shadow-emerald-900/50">
-    Updated successfully!
+  <!-- ==================== FLOATING CART BAR ==================== -->
+  <div id="cart-bar" class="fixed bottom-4 left-4 right-4 z-30 hidden max-w-3xl mx-auto">
+    <button
+      id="open-cart-btn"
+      type="button"
+      class="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-[#120b07] shadow-2xl shadow-black/70 border border-amber-300/40 transition active:scale-[0.98]"
+    >
+      <div class="flex items-center gap-3">
+        <span id="cart-count-badge" class="w-7 h-7 rounded-full bg-[#120b07] text-amber-400 text-xs font-extrabold flex items-center justify-center">0</span>
+        <div class="text-left">
+          <p class="text-xs font-bold leading-tight">Your Order</p>
+          <p id="cart-total-label" class="text-sm font-black leading-tight">₹0/-</p>
+        </div>
+      </div>
+      <span class="text-sm font-extrabold">Pay Now →</span>
+    </button>
   </div>
 
-  <!-- =========================================
-       OWNER LOGIN MODAL (ID & PASSWORD)
-       ========================================= -->
-  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
-    <div class="w-full max-w-xs glass-card rounded-2xl p-6 bg-[#18100B] border border-amber-400/25 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="pin-modal-title" class="font-serif text-xl font-semibold text-cream">Owner Access</h3>
-        <button id="close-pin-modal" type="button" class="text-cream/50 hover:text-cream text-lg px-2">&times;</button>
+  <!-- ==================== ORDER & UPI PAYMENT MODAL ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-amber-50">Your Order &amp; Pay</h2>
+        <button id="close-cart-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
       </div>
-      <p class="text-xs text-cream/60 mb-4">
-        Enter the Owner ID and Password to add items or edit menu prices. Only Jagganath Sahu should have these credentials.
+
+      <!-- Order Items -->
+      <div id="cart-items-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+
+      <!-- Total Row -->
+      <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#241811] border border-amber-900/50">
+        <span class="text-sm font-semibold text-amber-200/80">Total Payable</span>
+        <span id="modal-total-amount" class="text-lg font-black text-amber-400">₹0/-</span>
+      </div>
+
+      <!-- Shop Payment QR Box (shown if uploaded by owner) -->
+      <div id="customer-qr-box" class="hidden flex-col items-center p-4 rounded-2xl bg-white text-slate-900 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Scan to Pay</p>
+        <img id="customer-qr-img" src="" alt="Payment QR" class="w-44 h-44 object-contain rounded-xl border border-slate-200" />
+        <p id="customer-upi-label" class="text-xs font-semibold text-slate-600 hidden"></p>
+      </div>
+
+      <!-- Permission Checkbox -->
+      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#241811]/80 border border-amber-900/40 cursor-pointer">
+        <input id="upi-permission-check" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 rounded" />
+        <span class="text-xs text-amber-100/90 leading-relaxed">
+          I give permission to open my UPI payment app (GPay, PhonePe, Paytm, BHIM) to pay for this order.
+        </span>
+      </label>
+      <p id="upi-permission-error" class="hidden text-xs font-semibold text-rose-400">
+        Please tick the permission checkbox before proceeding to payment.
       </p>
-      <input
-        id="owner-id-input"
-        type="text"
-        autocomplete="username"
-        placeholder="Owner ID"
-        class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-cream placeholder:text-cream/35 focus:outline-none focus:border-amber-400/70 mb-2.5"
-      />
-      <input
-        id="pin-input"
-        type="password"
-        autocomplete="current-password"
-        placeholder="Password"
-        class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-cream placeholder:text-cream/35 focus:outline-none focus:border-amber-400/70 mb-2"
-      />
-      <p id="pin-error" class="hidden text-xs text-red-400 text-center mb-3">Incorrect ID or Password. Try again.</p>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-2.5 pt-1">
+        <button
+          id="clear-cart-btn"
+          type="button"
+          class="px-4 py-3 rounded-xl bg-[#2a1c14] hover:bg-[#38251a] text-amber-200 text-xs font-bold transition"
+        >
+          Clear
+        </button>
+        <button
+          id="go-payment-btn"
+          type="button"
+          class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#052e16] text-sm font-black shadow-lg transition active:scale-[0.98]"
+        >
+          Go for Payment ↗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER LOGIN MODAL ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-amber-50">Owner Login</h2>
+        <button id="close-login-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
+      </div>
+      <p class="text-xs text-amber-200/70">Only the shop owner can edit prices, add items, or update the payment QR.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-amber-200/80 mb-1">Owner ID</label>
+          <input id="owner-id-input" type="text" placeholder="Enter Owner ID" class="w-full px-3.5 py-2.5 rounded-xl bg-[#241811] border border-amber-900/60 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-200/80 mb-1">Password</label>
+          <input id="owner-pass-input" type="password" placeholder="Enter Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#241811] border border-amber-900/60 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+        </div>
+      </div>
+
+      <p id="login-error" class="hidden text-xs font-semibold text-rose-400">Invalid Owner ID or Password.</p>
+
       <button
-        id="submit-pin-btn"
+        id="submit-login-btn"
         type="button"
-        class="w-full mt-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#0F0A07] font-bold text-sm hover:brightness-110 active:scale-[0.98] transition"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-[#120b07] text-sm font-extrabold transition active:scale-[0.98]"
       >
         Unlock Admin Panel
       </button>
     </div>
   </div>
 
-  <!-- =========================================
-       OWNER ADMIN PANEL MODAL
-       ========================================= -->
-  <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
-    <div class="w-full max-w-md max-h-[88vh] flex flex-col glass-card rounded-2xl bg-[#18100B] border border-amber-400/25 shadow-2xl overflow-hidden">
-      <!-- Header -->
-      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+  <!-- ==================== OWNER ADMIN MODAL ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-5 space-y-5">
+      <div class="flex items-center justify-between">
         <div>
-          <h3 id="admin-modal-title" class="font-serif text-xl font-semibold text-cream">Manage Menu</h3>
-          <p class="text-[11px] text-amber-300/80">Owner Mode • Jagganath Sahu</p>
+          <h2 class="text-lg font-extrabold text-amber-50">Manage Menu &amp; Payments</h2>
+          <p class="text-[11px] text-amber-300/70">Logged in as Jagganath Sahu</p>
         </div>
-        <button id="close-admin-modal" type="button" class="text-cream/55 hover:text-cream text-2xl leading-none px-2">&times;</button>
+        <button id="close-admin-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
       </div>
 
-      <!-- Scrollable Body -->
-      <div class="p-5 overflow-y-auto space-y-5 flex-1">
-        <!-- Payment QR & UPI Settings -->
-        <div class="p-4 rounded-xl bg-emerald-500/[0.06] border border-emerald-400/25 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Payment QR &amp; UPI Settings</h4>
-          <div class="space-y-2">
-            <label class="block text-[11px] text-cream/65">UPI ID (for direct app jump link)</label>
-            <input id="admin-upi-id" type="text" placeholder="e.g. 9082146774@ybl or name@upi" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-xs text-cream placeholder:text-cream/35 focus:outline-none focus:border-emerald-400" />
-          </div>
-          <div class="space-y-2">
-            <label class="block text-[11px] text-cream/65">Upload Payment QR Image</label>
-            <input id="admin-qr-file" type="file" accept="image/*" class="w-full text-xs text-cream/75 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30" />
-          </div>
-          <div id="admin-qr-preview-wrap" class="hidden flex items-center gap-3 pt-1">
-            <img id="admin-qr-preview" src="" alt="Payment QR preview" class="w-14 h-14 rounded-lg object-cover bg-white p-1 border border-emerald-400/40" />
-            <button id="remove-qr-btn" type="button" class="text-[11px] text-red-400 hover:text-red-300 font-medium px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-400/20">
-              Remove QR
-            </button>
-          </div>
-          <button id="save-payment-settings-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-500 text-[#0F0A07] font-bold text-xs hover:brightness-110 active:scale-[0.98] transition">
-            Save Payment Details
-          </button>
-        </div>
+      <!-- Status Banner -->
+      <div id="admin-toast" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold"></div>
 
-        <!-- Add New Item Form -->
-        <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">Add New Item</h4>
-          <div class="grid grid-cols-3 gap-2">
-            <select id="new-item-category" class="col-span-2 px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-xs text-cream focus:outline-none focus:border-amber-400">
-              <option value="coffee">☕ Coffee</option>
-              <option value="milkshake">🍫 Chocolate Milkshake</option>
-              <option value="mojito">🌿 Mojito</option>
-            </select>
-            <input id="new-item-emoji" type="text" maxlength="2" value="🥤" placeholder="Emoji" class="px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-center text-sm text-cream focus:outline-none focus:border-amber-400" />
-          </div>
-          <input id="new-item-name" type="text" placeholder="Item name (e.g. Mango Shake)" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-xs text-cream placeholder:text-cream/35 focus:outline-none focus:border-amber-400" />
-          <input id="new-item-desc" type="text" placeholder="Short description (optional)" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-xs text-cream placeholder:text-cream/35 focus:outline-none focus:border-amber-400" />
-          <div class="flex gap-2">
-            <input id="new-item-price" type="text" placeholder="Price (e.g. 99 or 99 only)" class="flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-xs text-cream placeholder:text-cream/35 focus:outline-none focus:border-amber-400" />
-            <button id="add-item-btn" type="button" class="px-4 py-2 rounded-lg bg-amber-400 text-[#0F0A07] font-bold text-xs hover:brightness-110 active:scale-95 transition">
-              + Add
-            </button>
-          </div>
-        </div>
-
-        <!-- Existing Items Editor -->
+      <!-- Payment QR & UPI Settings -->
+      <div class="p-4 rounded-2xl bg-[#241811] border border-amber-900/50 space-y-3">
+        <h3 class="text-sm font-bold text-amber-200">💳 Payment QR &amp; UPI Settings</h3>
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-cream/60 mb-2.5">Edit Existing Items &amp; Prices</h4>
-          <div id="admin-items-list" class="space-y-2.5"></div>
+          <label class="block text-[11px] font-semibold text-amber-200/70 mb-1">Owner UPI ID</label>
+          <input id="admin-upi-input" type="text" placeholder="e.g. yourname@okhdfc" class="w-full px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
         </div>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-5 py-3.5 border-t border-white/10 bg-black/25 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-cream/45">Edits apply immediately</span>
-        <button id="done-admin-btn" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 text-[#0F0A07] font-bold text-xs hover:brightness-110 active:scale-95 transition">
-          Done
+        <div>
+          <label class="block text-[11px] font-semibold text-amber-200/70 mb-1">Upload Payment QR Image (Optional)</label>
+          <input id="admin-qr-upload" type="file" accept="image/*" class="w-full text-xs text-amber-200/80 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-[#120b07]" />
+        </div>
+        <div id="admin-qr-preview-wrap" class="hidden items-center gap-3">
+          <img id="admin-qr-preview" src="" alt="QR Preview" class="w-16 h-16 rounded-lg bg-white object-contain p-1" />
+          <button id="remove-qr-btn" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Remove QR</button>
+        </div>
+        <button id="save-payment-btn" type="button" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#120b07] text-xs font-extrabold transition">
+          Save Payment Details
         </button>
       </div>
-    </div>
-  </div>
 
-  <!-- =========================================
-       CHECKOUT & PAYMENT MODAL (UPI + QR)
-       ========================================= -->
-  <div id="payment-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
-    <div class="w-full max-w-sm max-h-[90vh] flex flex-col glass-card rounded-2xl bg-[#18100B] border border-emerald-400/30 shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
-        <div>
-          <h3 id="payment-modal-title" class="font-serif text-xl font-semibold text-cream">Your Order &amp; Pay</h3>
-          <p class="text-[11px] text-emerald-300/80">Mara-Mari Juice Center</p>
+      <!-- Add New Item Form -->
+      <div class="p-4 rounded-2xl bg-[#241811] border border-amber-900/50 space-y-3">
+        <h3 class="text-sm font-bold text-amber-200">➕ Add New Menu Item</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="new-item-cat" class="px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none">
+            <option value="Coffee">Coffee</option>
+            <option value="Chocolate Milkshake">Chocolate Milkshake</option>
+            <option value="Mojito">Mojito</option>
+          </select>
+          <input id="new-item-emoji" type="text" value="🥤" placeholder="Emoji" class="px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none" />
         </div>
-        <button id="close-payment-modal" type="button" class="text-cream/55 hover:text-cream text-2xl leading-none px-2">&times;</button>
+        <div class="grid grid-cols-3 gap-2.5">
+          <input id="new-item-name" type="text" placeholder="Item Name" class="col-span-2 px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none" />
+          <input id="new-item-price" type="number" placeholder="Price ₹" class="px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none" />
+        </div>
+        <input id="new-item-desc" type="text" placeholder="Short description (optional)" class="w-full px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none" />
+        <button id="add-item-btn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#052e16] text-xs font-extrabold transition">
+          Add Item to Menu
+        </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- Selected Items List -->
-        <div id="cart-items-list" class="space-y-2"></div>
-
-        <!-- Total -->
-        <div class="flex items-center justify-between pt-3 border-t border-white/10">
-          <span class="text-sm font-semibold text-cream/80">Total Payable</span>
-          <span id="cart-total-amount" class="text-xl font-bold text-amber-300">₹0</span>
-        </div>
-
-        <!-- Payment QR Section (shown when admin uploaded a QR) -->
-        <div id="customer-qr-box" class="hidden p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center space-y-2">
-          <p class="text-xs font-semibold text-cream/85">Scan to Pay with any UPI App</p>
-          <img id="customer-qr-img" src="" alt="Shop Payment QR Code" class="w-44 h-44 mx-auto rounded-xl bg-white p-2 object-contain shadow-lg" />
-          <p id="customer-upi-label" class="text-[11px] text-amber-300/90 font-mono"></p>
-        </div>
-
-        <!-- Permission Checkbox & Direct UPI App Launch -->
-        <div class="p-3.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-400/25 space-y-3">
-          <label class="flex items-start gap-2.5 cursor-pointer text-xs text-cream/85 leading-relaxed">
-            <input id="upi-permission-check" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded shrink-0" />
-            <span>I give permission to open my installed UPI payment app (GPay, PhonePe, Paytm, etc.) to complete this payment.</span>
-          </label>
-          <p id="upi-permission-error" class="hidden text-[11px] text-red-400">Please tick the box above to allow opening your payment app.</p>
-          <button id="launch-upi-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-[#0F0A07] font-bold text-sm hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
-            <span>Go for Payment</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-            </svg>
-          </button>
-          <button id="clear-cart-btn" type="button" class="w-full py-1.5 text-[11px] text-cream/45 hover:text-red-300 transition">
-            Clear selected items
-          </button>
-        </div>
+      <!-- Existing Items List -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-amber-200">✏️ Edit Existing Items</h3>
+        <div id="admin-items-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
       </div>
     </div>
   </div>
 
-  <!-- Floating Order / Call Action Bar -->
-  <div class="fixed bottom-4 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
-    <!-- Shown when cart has items -->
-    <button
-      id="floating-order-btn"
-      type="button"
-      class="hidden pointer-events-auto cta-pulse inline-flex items-center gap-3 px-5 py-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500 text-[#0F0A07] font-bold text-sm tracking-wide active:scale-95 transition"
-    >
-      <span id="floating-order-summary">1 item • ₹99</span>
-      <span class="px-2.5 py-0.5 rounded-full bg-black/20 text-xs font-extrabold uppercase">Pay Now →</span>
-    </button>
-
-    <!-- Shown when cart is empty -->
-    <a
-      id="floating-call-btn"
-      href="tel:9082146774"
-      class="pointer-events-auto cta-pulse inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-[#0F0A07] font-bold text-sm tracking-wide active:scale-95 transition"
-    >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-      </svg>
-      Tap to Call / Order • 9082146774
-    </a>
-  </div>
-
-  <!-- =========================================
-       JAVASCRIPT: SPLASH ANIMATION & INTERACTION
-       ========================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
     (function () {
-      const overlay = document.getElementById('splash-overlay');
-      const canvas = document.getElementById('splash-canvas');
-      const ctx = canvas.getContext('2d');
-      const splashWelcome = document.getElementById('splash-welcome');
-      const skipBtn = document.getElementById('skip-splash-btn');
-      const replayBtn = document.getElementById('replay-splash-btn');
+      'use strict';
 
-      let animFrameId = null;
-      let startTime = 0;
-      let isAnimating = false;
-      const DURATION = 3050; // ~3.05 seconds total
+      // ---------- OWNER CREDENTIALS ----------
+      const OWNER_ID = 'Jaggu123';
+      const OWNER_PASS = 'Juicepeeloguys';
 
-      // Dynamic drip columns & bubbles generated per run
-      let drips = [];
-      let droplets = [];
-      let bubbles = [];
+      // ---------- DEFAULT MENU DATA ----------
+      const DEFAULT_MENU = [
+        { id: 'c1', category: 'Coffee', name: 'Cold Coffee (Regular)', price: 79, emoji: '🧊', desc: 'Classic chilled creamy cold coffee.' },
+        { id: 'c2', category: 'Coffee', name: 'Chocolate Coffee', price: 89, emoji: '🍫', desc: 'Rich blend of cold brew and dark chocolate.' },
+        { id: 'c3', category: 'Coffee', name: 'Hazelnut Coffee', price: 99, emoji: '🌰', desc: 'Smooth aromatic roasted hazelnut cold coffee.' },
+        { id: 'm1', category: 'Chocolate Milkshake', name: 'Chocolate Shake', price: 99, emoji: '🥤', desc: 'Thick and indulgent classic chocolate shake.' },
+        { id: 'm2', category: 'Chocolate Milkshake', name: 'Oreo Shake', price: 99, emoji: '🍪', desc: 'Creamy milkshake loaded with crushed Oreo cookies.' },
+        { id: 'm3', category: 'Chocolate Milkshake', name: 'KitKat Shake', price: 99, emoji: '🍬', desc: 'Crunchy KitKat blended into chilled chocolate milk.' },
+        { id: 'j1', category: 'Mojito', name: 'Any Flavour Mojito', price: 99, emoji: '🍹', desc: 'Minty, fizzy, and ice-cold — pick your favourite flavour.' }
+      ];
 
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-        canvas.style.width = window.innerWidth + 'px';
-        canvas.style.height = window.innerHeight + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Load menu from localStorage if edited locally
+      let menuItems = [];
+      try {
+        const savedMenu = localStorage.getItem('mara_mari_menu');
+        menuItems = savedMenu ? JSON.parse(savedMenu) : [...DEFAULT_MENU];
+      } catch (e) {
+        menuItems = [...DEFAULT_MENU];
       }
 
-      function initSplashData() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+      // Default payment settings (synced online for all customers)
+      let paymentSettings = {
+        upiId: 'jagannathsahoo05081995@okhdfc',
+        qrDataUrl: ''
+      };
+      try {
+        const savedPay = localStorage.getItem('mara_mari_payment');
+        if (savedPay) {
+          const parsed = JSON.parse(savedPay);
+          paymentSettings = {
+            upiId: parsed.upiId || 'jagannathsahoo05081995@okhdfc',
+            qrDataUrl: parsed.qrDataUrl || ''
+          };
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
 
-        // Create wavy viscous drip columns across the screen width
-        const numDrips = Math.max(14, Math.floor(w / 26));
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let cart = {}; // { itemId: qty }
+
+      // ---------- DOM ELEMENTS ----------
+      const splashOverlay = document.getElementById('splash-overlay');
+      const splashCanvas = document.getElementById('splash-canvas');
+      const splashWelcome = document.getElementById('splash-welcome');
+      const skipSplashBtn = document.getElementById('skip-splash-btn');
+      const replaySplashBtn = document.getElementById('replay-splash-btn');
+
+      const searchInput = document.getElementById('search-input');
+      const categoryTabs = document.getElementById('category-tabs');
+      const menuContainer = document.getElementById('menu-container');
+      const emptyState = document.getElementById('empty-state');
+
+      const cartBar = document.getElementById('cart-bar');
+      const cartCountBadge = document.getElementById('cart-count-badge');
+      const cartTotalLabel = document.getElementById('cart-total-label');
+      const openCartBtn = document.getElementById('open-cart-btn');
+      const cartModal = document.getElementById('cart-modal');
+      const closeCartBtn = document.getElementById('close-cart-btn');
+      const cartItemsList = document.getElementById('cart-items-list');
+      const modalTotalAmount = document.getElementById('modal-total-amount');
+      const customerQrBox = document.getElementById('customer-qr-box');
+      const customerQrImg = document.getElementById('customer-qr-img');
+      const customerUpiLabel = document.getElementById('customer-upi-label');
+      const upiPermissionCheck = document.getElementById('upi-permission-check');
+      const upiPermissionError = document.getElementById('upi-permission-error');
+      const clearCartBtn = document.getElementById('clear-cart-btn');
+      const goPaymentBtn = document.getElementById('go-payment-btn');
+
+      const openAdminBtn = document.getElementById('open-admin-btn');
+      const loginModal = document.getElementById('login-modal');
+      const closeLoginBtn = document.getElementById('close-login-btn');
+      const ownerIdInput = document.getElementById('owner-id-input');
+      const ownerPassInput = document.getElementById('owner-pass-input');
+      const loginError = document.getElementById('login-error');
+      const submitLoginBtn = document.getElementById('submit-login-btn');
+
+      const adminModal = document.getElementById('admin-modal');
+      const closeAdminBtn = document.getElementById('close-admin-btn');
+      const adminToast = document.getElementById('admin-toast');
+      const adminUpiInput = document.getElementById('admin-upi-input');
+      const adminQrUpload = document.getElementById('admin-qr-upload');
+      const adminQrPreviewWrap = document.getElementById('admin-qr-preview-wrap');
+      const adminQrPreview = document.getElementById('admin-qr-preview');
+      const removeQrBtn = document.getElementById('remove-qr-btn');
+      const savePaymentBtn = document.getElementById('save-payment-btn');
+
+      const newItemCat = document.getElementById('new-item-cat');
+      const newItemEmoji = document.getElementById('new-item-emoji');
+      const newItemName = document.getElementById('new-item-name');
+      const newItemPrice = document.getElementById('new-item-price');
+      const newItemDesc = document.getElementById('new-item-desc');
+      const addItemBtn = document.getElementById('add-item-btn');
+      const adminItemsList = document.getElementById('admin-items-list');
+
+      // ---------- SPLASH & DRIP CANVAS ANIMATION ----------
+      let animFrameId = null;
+      let startTime = 0;
+      const DURATION = 3800; // ms
+      let drips = [];
+      let bubbles = [];
+
+      function resizeSplashCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        splashCanvas.width = Math.floor(window.innerWidth * dpr);
+        splashCanvas.height = Math.floor(window.innerHeight * dpr);
+        splashCanvas.style.width = window.innerWidth + 'px';
+        splashCanvas.style.height = window.innerHeight + 'px';
+      }
+
+      function initSplashParticles() {
         drips = [];
-        for (let i = 0; i <= numDrips; i++) {
+        const count = 18;
+        for (let i = 0; i < count; i++) {
           drips.push({
-            speed: 0.72 + Math.random() * 0.95,
-            delay: Math.random() * 0.22,
-            amp: 12 + Math.random() * 34,
-            phase: Math.random() * Math.PI * 2,
+            x: (i / count) + (Math.random() - 0.5) * 0.04,
+            speed: 0.7 + Math.random() * 0.85,
+            amp: 25 + Math.random() * 65,
+            width: 0.05 + Math.random() * 0.06
           });
         }
-
-        // Flying impact droplets
-        droplets = [];
-        const cx = w * 0.5;
-        const cy = h * 0.44;
-        for (let i = 0; i < 42; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = 60 + Math.random() * Math.max(w, h) * 0.55;
-          droplets.push({
-            sx: cx,
-            sy: cy,
-            tx: cx + Math.cos(angle) * dist,
-            ty: cy + Math.sin(angle) * dist,
-            r: 4 + Math.random() * 14,
-            fallSpeed: 0.4 + Math.random() * 0.9,
-            opacity: 0.75 + Math.random() * 0.25,
-          });
-        }
-
-        // Glossy bubbles suspended in the juice coat
         bubbles = [];
         for (let i = 0; i < 36; i++) {
           bubbles.push({
-            x: Math.random() * w,
-            y: Math.random() * h * 0.92,
-            r: 3 + Math.random() * 13,
-            speedFactor: 0.8 + Math.random() * 0.5,
+            x: Math.random(),
+            y: Math.random(),
+            r: 2 + Math.random() * 7,
+            alpha: 0.2 + Math.random() * 0.45
           });
         }
       }
 
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
-      }
-
-      function easeInQuad(t) {
-        return t * t;
+      function finishSplash() {
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        splashWelcome.style.opacity = '0';
+        splashOverlay.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          splashOverlay.classList.add('hidden');
+        }, 450);
       }
 
       function drawFrame(now) {
-        if (!isAnimating) return;
-
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const ctx = splashCanvas.getContext('2d');
+        const w = splashCanvas.width;
+        const h = splashCanvas.height;
         const elapsed = Math.max(0, now - startTime);
-        const t = Math.min(elapsed / DURATION, 1);
+        const t = Math.min(1, elapsed / DURATION);
 
         ctx.clearRect(0, 0, w, h);
 
-        // Phase timings:
-        // 0.00 - 0.14 : Energetic splash impact expanding onto the lens
-        // 0.14 - 0.30 : Brief glossy hold (~0.5s) covering the screen
-        // 0.30 - 1.00 : Viscous downward drip slipping off the glass
-
-        if (t < 0.16) {
-          // Expanding splash hit
-          const p = easeOutCubic(t / 0.16);
-          const maxR = Math.hypot(w, h) * 0.78;
-          const cx = w * 0.5;
-          const cy = h * 0.44;
-
-          // Rich citrus-amber / mango-orange / berry-caramel radial gradient
-          const outerR = Math.max(10, maxR * p + 40);
-          const grad = ctx.createRadialGradient(cx * 0.85, cy * 0.75, 10, cx, cy, outerR);
-          grad.addColorStop(0, '#FFB703');
-          grad.addColorStop(0.45, '#FB8500');
-          grad.addColorStop(0.82, '#D64527');
-          grad.addColorStop(1, '#7A1C16');
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          const lobes = 24;
-          for (let i = 0; i <= lobes; i++) {
-            const ang = (i / lobes) * Math.PI * 2;
-            const wobble = 1 + 0.18 * Math.sin(ang * 5 + p * 3) + 0.09 * Math.cos(ang * 9);
-            const r = maxR * p * wobble;
-            const px = cx + Math.cos(ang) * r;
-            const py = cy + Math.sin(ang) * r;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fill();
-
-          // Flying droplets burst
-          droplets.forEach(d => {
-            const dx = d.sx + (d.tx - d.sx) * p;
-            const dy = d.sy + (d.ty - d.sy) * p;
-            ctx.fillStyle = `rgba(255, 145, 0, ${d.opacity})`;
-            ctx.beginPath();
-            ctx.arc(dx, dy, d.r * (0.6 + 0.4 * p), 0, Math.PI * 2);
-            ctx.fill();
-
-            // Specular highlight on droplet
-            ctx.fillStyle = `rgba(255, 250, 230, ${d.opacity * 0.65})`;
-            ctx.beginPath();
-            ctx.arc(dx - d.r * 0.28, dy - d.r * 0.28, d.r * 0.26, 0, Math.PI * 2);
-            ctx.fill();
-          });
+        // Phase 1: Juice splashes onto lens (0 -> 0.22)
+        // Phase 2: Holds briefly with welcome text (0.22 -> 0.58)
+        // Phase 3: Slips downward in viscous wavy drips (0.58 -> 1.0)
+        if (t > 0.14 && t < 0.66) {
+          splashWelcome.style.opacity = '1';
         } else {
-          // Full liquid coat slipping down from the top with wavy viscous drips
-          const dripRaw = Math.max(0, (t - 0.28) / 0.72);
-          const dripEase = easeInQuad(dripRaw);
-
-          // Main top edge receding downward
-          const step = w / (drips.length - 1);
-
-          // Liquid gradient (amber mango to deep caramel berry)
-          const grad = ctx.createLinearGradient(0, dripEase * h * 0.5, 0, h);
-          grad.addColorStop(0, '#FFB703');
-          grad.addColorStop(0.45, '#FB8500');
-          grad.addColorStop(0.85, '#C83E25');
-          grad.addColorStop(1, '#6B1712');
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-
-          // Draw top wavy edge that slides down off the screen
-          const topPoints = [];
-          for (let i = 0; i < drips.length; i++) {
-            const d = drips[i];
-            const localT = Math.max(0, Math.min(1, (dripRaw - d.delay) / (1 - d.delay)));
-            const y = easeInQuad(localT) * d.speed * (h + 180) - 20 + Math.sin(d.phase + dripRaw * 6) * d.amp * (1 - localT * 0.4);
-            topPoints.push({ x: i * step, y });
-          }
-
-          // Start from bottom-left, go up to top-left, curve across top edge, down to bottom-right
-          ctx.moveTo(-10, h + 10);
-          ctx.lineTo(-10, topPoints[0].y);
-
-          for (let i = 0; i < topPoints.length - 1; i++) {
-            const p0 = topPoints[i];
-            const p1 = topPoints[i + 1];
-            const midX = (p0.x + p1.x) / 2;
-            const midY = (p0.y + p1.y) / 2;
-            ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
-          }
-
-          const last = topPoints[topPoints.length - 1];
-          ctx.lineTo(w + 10, last.y);
-          ctx.lineTo(w + 10, h + 10);
-          ctx.closePath();
-          ctx.fill();
-
-          // Subtle glossy glass specular sheen across the liquid
-          ctx.save();
-          ctx.clip();
-          const sheen = ctx.createLinearGradient(0, 0, w, h * 0.8);
-          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
-          sheen.addColorStop(0.25, 'rgba(255, 255, 255, 0.04)');
-          sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)');
-          sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = sheen;
-          ctx.fillRect(0, 0, w, h);
-
-          // Bubbles moving down with the liquid
-          bubbles.forEach(b => {
-            const by = b.y + dripEase * h * 1.15 * b.speedFactor;
-            ctx.strokeStyle = 'rgba(255, 248, 225, 0.45)';
-            ctx.lineWidth = 1.2;
-            ctx.fillStyle = 'rgba(255, 235, 190, 0.16)';
-            ctx.beginPath();
-            ctx.arc(b.x, by, b.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-            ctx.beginPath();
-            ctx.arc(b.x - b.r * 0.32, by - b.r * 0.32, b.r * 0.24, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.restore();
-
-          // Trailing thin streaks dripping slowly down the glass
-          if (dripRaw > 0.05) {
-            droplets.slice(0, 18).forEach((d, idx) => {
-              const x = (idx / 17) * w;
-              const y = easeInQuad(dripRaw) * (h + 220) * d.fallSpeed + 30;
-              const len = 35 + d.r * 5;
-              const streakGrad = ctx.createLinearGradient(x, y - len, x, y);
-              streakGrad.addColorStop(0, 'rgba(251, 133, 0, 0)');
-              streakGrad.addColorStop(1, 'rgba(255, 162, 0, 0.75)');
-              ctx.strokeStyle = streakGrad;
-              ctx.lineWidth = Math.max(2, d.r * 0.45);
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(x, y - len);
-              ctx.lineTo(x, y);
-              ctx.stroke();
-
-              ctx.fillStyle = 'rgba(255, 183, 3, 0.85)';
-              ctx.beginPath();
-              ctx.arc(x, y, Math.max(2.5, d.r * 0.35), 0, Math.PI * 2);
-              ctx.fill();
-            });
-          }
-
-          // Start revealing the menu underneath once liquid starts slipping well down
-          if (t > 0.55) {
-            document.body.classList.add('menu-revealed');
-          }
+          splashWelcome.style.opacity = '0';
         }
 
-        // Fade welcome text in right as the splash hits, fade out as the juice slips away
-        if (t >= 0.08 && t < 0.58) {
-          splashWelcome.classList.add('visible');
+        if (t < 0.24) {
+          const st = Math.max(0, t / 0.24);
+          const ease = 1 - Math.pow(1 - st, 3);
+          const radius = Math.max(1, ease * Math.hypot(w, h) * 0.85);
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.46, 0, w * 0.5, h * 0.46, radius);
+          grad.addColorStop(0, '#fbbf24');
+          grad.addColorStop(0.55, '#f59e0b');
+          grad.addColorStop(1, '#c2410c');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.46, radius, 0, Math.PI * 2);
+          ctx.fill();
         } else {
-          splashWelcome.classList.remove('visible');
+          const slipT = Math.max(0, (t - 0.56) / 0.44);
+          const slipEase = t < 0.56 ? 0 : Math.pow(slipT, 1.9);
+          const baseTop = slipEase * h * 1.15;
+
+          const grad = ctx.createLinearGradient(0, baseTop, 0, h);
+          grad.addColorStop(0, '#f59e0b');
+          grad.addColorStop(0.5, '#ea580c');
+          grad.addColorStop(1, '#9a3412');
+          ctx.fillStyle = grad;
+
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, baseTop);
+
+          const steps = 60;
+          for (let i = 0; i <= steps; i++) {
+            const nx = i / steps;
+            const x = nx * w;
+            let wave = Math.sin(nx * Math.PI * 6 + t * 5) * (h * 0.025 * slipEase);
+            for (const d of drips) {
+              const dist = Math.abs(nx - d.x);
+              if (dist < d.width) {
+                const bell = Math.cos((dist / d.width) * (Math.PI / 2));
+                wave -= bell * d.amp * (w / 420) * (0.35 + slipEase * 1.6);
+              }
+            }
+            const y = baseTop + wave;
+            ctx.lineTo(x, y);
+          }
+
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Glossy juice bubbles
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          for (const b of bubbles) {
+            const by = b.y * h + slipEase * h * 0.9;
+            if (by > baseTop + 18 && by < h) {
+              ctx.globalAlpha = b.alpha * (1 - slipEase * 0.6);
+              ctx.beginPath();
+              ctx.arc(b.x * w, by, b.r * (w / 520), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
         }
 
         if (t < 1) {
@@ -1052,354 +575,385 @@
       }
 
       function startSplash() {
-        cancelAnimationFrame(animFrameId);
-        resizeCanvas();
-        initSplashData();
-        splashWelcome.classList.remove('visible');
-        document.body.classList.remove('menu-revealed');
-        overlay.classList.remove('hidden-overlay');
-        isAnimating = true;
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        resizeSplashCanvas();
+        initSplashParticles();
+        splashOverlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        splashWelcome.style.opacity = '0';
         startTime = performance.now();
         animFrameId = requestAnimationFrame(drawFrame);
       }
 
-      function finishSplash() {
-        isAnimating = false;
-        cancelAnimationFrame(animFrameId);
-        splashWelcome.classList.remove('visible');
-        document.body.classList.add('menu-revealed');
-        overlay.classList.add('hidden-overlay');
+      skipSplashBtn.addEventListener('click', finishSplash);
+      replaySplashBtn.addEventListener('click', startSplash);
+      window.addEventListener('resize', resizeSplashCanvas);
+
+      // ---------- MENU RENDERING ----------
+      function getCategories() {
+        const cats = ['All'];
+        menuItems.forEach((item) => {
+          if (!cats.includes(item.category)) cats.push(item.category);
+        });
+        return cats;
       }
 
-      // Skip & Replay handlers
-      skipBtn.addEventListener('click', finishSplash);
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay || e.target === canvas) {
-          finishSplash();
+      function renderTabs() {
+        const cats = getCategories();
+        categoryTabs.innerHTML = '';
+        cats.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = activeCategory === cat;
+          btn.className = `shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition active:scale-95 ${
+            isActive
+              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-[#120b07] border-amber-400 shadow-md shadow-amber-900/30'
+              : 'bg-[#1b120d] text-amber-200/80 border-amber-900/50 hover:border-amber-600/60'
+          }`;
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderTabs();
+            renderMenu();
+          });
+          categoryTabs.appendChild(btn);
+        });
+      }
+
+      function renderMenu() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = menuItems.filter((item) => {
+          const matchCat = activeCategory === 'All' || item.category === activeCategory;
+          const matchSearch =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            (item.desc && item.desc.toLowerCase().includes(q));
+          return matchCat && matchSearch;
+        });
+
+        menuContainer.innerHTML = '';
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
         }
-      });
-      replayBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        startSplash();
-      });
+        emptyState.classList.add('hidden');
 
-      window.addEventListener('resize', () => {
-        if (isAnimating) resizeCanvas();
-      });
+        // Group by category
+        const grouped = {};
+        filtered.forEach((item) => {
+          if (!grouped[item.category]) grouped[item.category] = [];
+          grouped[item.category].push(item);
+        });
 
-      // Start on initial load
-      window.addEventListener('load', startSplash);
+        Object.keys(grouped).forEach((cat) => {
+          const section = document.createElement('div');
+          section.className = 'space-y-3 animate-fade-up';
 
-      // =========================================
-      // OWNER ADMIN PANEL (ID & PASSWORD PROTECTED)
-      // =========================================
-      const OWNER_ID = 'Jaggu123';
-      const OWNER_PASS = 'Juicepeeloguys';
+          const heading = document.createElement('div');
+          heading.className = 'flex items-center justify-between';
+          heading.innerHTML = `
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-200 tracking-tight">${cat}</h2>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              ${grouped[cat].length} ${grouped[cat].length === 1 ? 'item' : 'items'}
+            </span>
+          `;
+          section.appendChild(heading);
 
-      const openAdminBtn = document.getElementById('open-admin-btn');
-      const pinModal = document.getElementById('pin-modal');
-      const closePinModal = document.getElementById('close-pin-modal');
-      const ownerIdInput = document.getElementById('owner-id-input');
-      const pinInput = document.getElementById('pin-input');
-      const pinError = document.getElementById('pin-error');
-      const submitPinBtn = document.getElementById('submit-pin-btn');
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
-      const adminModal = document.getElementById('admin-modal');
-      const closeAdminModal = document.getElementById('close-admin-modal');
-      const doneAdminBtn = document.getElementById('done-admin-btn');
-      const adminItemsList = document.getElementById('admin-items-list');
+          grouped[cat].forEach((item) => {
+            const qty = cart[item.id] || 0;
+            const card = document.createElement('div');
+            card.className = 'flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#1b120d] border border-amber-900/45 hover:border-amber-600/50 transition shadow-sm';
+            card.innerHTML = `
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-[#2a1c14] border border-amber-800/40 flex items-center justify-center text-2xl shrink-0">
+                  ${item.emoji || '🥤'}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-amber-50 leading-snug">${item.name}</h3>
+                  ${item.desc ? `<p class="text-[11px] text-amber-200/60 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
+                  <p class="text-sm font-black text-amber-400 mt-1.5">₹${item.price}/-</p>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${
+                  qty === 0
+                    ? `<button data-add="${item.id}" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-[#120b07] border border-amber-500/40 text-amber-300 text-xs font-extrabold transition active:scale-95">+ Add</button>`
+                    : `<div class="flex items-center gap-1.5 bg-[#2a1c14] border border-amber-500/50 rounded-xl p-1">
+                         <button data-dec="${item.id}" type="button" class="w-7 h-7 rounded-lg bg-[#1a110c] text-amber-300 text-sm font-bold">−</button>
+                         <span class="w-5 text-center text-xs font-black text-white">${qty}</span>
+                         <button data-inc="${item.id}" type="button" class="w-7 h-7 rounded-lg bg-amber-500 text-[#120b07] text-sm font-bold">+</button>
+                       </div>`
+                }
+              </div>
+            `;
+            grid.appendChild(card);
+          });
 
-      const newCat = document.getElementById('new-item-category');
-      const newEmoji = document.getElementById('new-item-emoji');
-      const newName = document.getElementById('new-item-name');
-      const newDesc = document.getElementById('new-item-desc');
-      const newPrice = document.getElementById('new-item-price');
-      const addItemBtn = document.getElementById('add-item-btn');
-      const toastMsg = document.getElementById('toast-msg');
+          section.appendChild(grid);
+          menuContainer.appendChild(section);
+        });
 
-      function showToast(text) {
-        toastMsg.textContent = text;
-        toastMsg.classList.add('show');
-        setTimeout(() => toastMsg.classList.remove('show'), 2200);
+        // Attach Add/Inc/Dec listeners
+        menuContainer.querySelectorAll('[data-add]').forEach((btn) => {
+          btn.addEventListener('click', () => updateCart(btn.dataset.add, 1));
+        });
+        menuContainer.querySelectorAll('[data-inc]').forEach((btn) => {
+          btn.addEventListener('click', () => updateCart(btn.dataset.inc, 1));
+        });
+        menuContainer.querySelectorAll('[data-dec]').forEach((btn) => {
+          btn.addEventListener('click', () => updateCart(btn.dataset.dec, -1));
+        });
       }
 
-      function updateCategoryCounts() {
-        sections.forEach(section => {
-          const count = section.querySelectorAll('.menu-item').length;
-          const badge = section.querySelector('.flex.items-center.justify-between > span.text-xs');
-          if (badge && section.dataset.category !== 'mojito') {
-            badge.textContent = `${count} item${count === 1 ? '' : 's'}`;
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderMenu();
+      });
+
+      // ---------- CART & PAYMENT ----------
+      function getCartSummary() {
+        let totalQty = 0;
+        let totalAmt = 0;
+        const lines = [];
+        Object.keys(cart).forEach((id) => {
+          const item = menuItems.find((i) => i.id === id);
+          if (item && cart[id] > 0) {
+            totalQty += cart[id];
+            totalAmt += item.price * cart[id];
+            lines.push({ item, qty: cart[id] });
           }
         });
+        return { totalQty, totalAmt, lines };
+      }
+
+      function updateCart(itemId, delta) {
+        cart[itemId] = (cart[itemId] || 0) + delta;
+        if (cart[itemId] <= 0) delete cart[itemId];
+        renderMenu();
+        updateCartBar();
+      }
+
+      function updateCartBar() {
+        const { totalQty, totalAmt } = getCartSummary();
+        if (totalQty > 0) {
+          cartCountBadge.textContent = String(totalQty);
+          cartTotalLabel.textContent = `₹${totalAmt}/-`;
+          cartBar.classList.remove('hidden');
+        } else {
+          cartBar.classList.add('hidden');
+        }
+      }
+
+      function renderCartModal() {
+        const { totalAmt, lines } = getCartSummary();
+        cartItemsList.innerHTML = '';
+        lines.forEach(({ item, qty }) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-[#241811] border border-amber-900/40';
+          row.innerHTML = `
+            <div class="min-w-0 pr-2">
+              <p class="text-xs font-bold text-amber-50 truncate">${item.emoji || '🥤'} ${item.name}</p>
+              <p class="text-[11px] text-amber-300/70">₹${item.price} × ${qty} = ₹${item.price * qty}/-</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-mdec="${item.id}" type="button" class="w-6 h-6 rounded-lg bg-[#1a110c] text-amber-300 text-xs font-bold">−</button>
+              <span class="w-4 text-center text-xs font-bold text-white">${qty}</span>
+              <button data-minc="${item.id}" type="button" class="w-6 h-6 rounded-lg bg-amber-500 text-[#120b07] text-xs font-bold">+</button>
+            </div>
+          `;
+          cartItemsList.appendChild(row);
+        });
+
+        cartItemsList.querySelectorAll('[data-minc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            updateCart(btn.dataset.minc, 1);
+            renderCartModal();
+          });
+        });
+        cartItemsList.querySelectorAll('[data-mdec]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            updateCart(btn.dataset.mdec, -1);
+            if (getCartSummary().totalQty === 0) {
+              closeCartModal();
+            } else {
+              renderCartModal();
+            }
+          });
+        });
+
+        modalTotalAmount.textContent = `₹${totalAmt}/-`;
+
+        if (paymentSettings.qrDataUrl) {
+          customerQrImg.src = paymentSettings.qrDataUrl;
+          customerUpiLabel.textContent = '';
+          customerQrBox.classList.remove('hidden');
+          customerQrBox.classList.add('flex');
+        } else {
+          customerQrBox.classList.add('hidden');
+          customerQrBox.classList.remove('flex');
+        }
+      }
+
+      function openCartModal() {
+        upiPermissionCheck.checked = false;
+        upiPermissionError.classList.add('hidden');
+        renderCartModal();
+        cartModal.classList.remove('hidden');
+        cartModal.classList.add('flex');
+      }
+
+      function closeCartModal() {
+        cartModal.classList.add('hidden');
+        cartModal.classList.remove('flex');
+      }
+
+      openCartBtn.addEventListener('click', openCartModal);
+      closeCartBtn.addEventListener('click', closeCartModal);
+      clearCartBtn.addEventListener('click', () => {
+        cart = {};
+        renderMenu();
+        updateCartBar();
+        closeCartModal();
+      });
+
+      goPaymentBtn.addEventListener('click', () => {
+        if (!upiPermissionCheck.checked) {
+          upiPermissionError.classList.remove('hidden');
+          return;
+        }
+        upiPermissionError.classList.add('hidden');
+        const { totalAmt, lines } = getCartSummary();
+        if (totalAmt <= 0) return;
+
+        const names = lines.map((l) => `${l.item.name} x${l.qty}`);
+        const upiId = paymentSettings.upiId || 'jagannathsahoo05081995@okhdfc';
+        const note = encodeURIComponent(`Mara-Mari Order: ${names.join(', ')}`);
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${totalAmt}&cu=INR&tn=${note}`;
+        window.location.href = upiUrl;
+      });
+
+      // ---------- OWNER LOGIN & ADMIN PANEL ----------
+      function showToast(msg) {
+        adminToast.textContent = msg;
+        adminToast.classList.remove('hidden');
+        setTimeout(() => adminToast.classList.add('hidden'), 2600);
+      }
+
+      function saveMenuToStorage() {
+        try {
+          localStorage.setItem('mara_mari_menu', JSON.stringify(menuItems));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function savePaymentToStorage() {
+        try {
+          localStorage.setItem('mara_mari_payment', JSON.stringify(paymentSettings));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function syncAdminPaymentUI() {
+        adminUpiInput.value = paymentSettings.upiId || '';
+        if (paymentSettings.qrDataUrl) {
+          adminQrPreview.src = paymentSettings.qrDataUrl;
+          adminQrPreviewWrap.classList.remove('hidden');
+          adminQrPreviewWrap.classList.add('flex');
+        } else {
+          adminQrPreviewWrap.classList.add('hidden');
+          adminQrPreviewWrap.classList.remove('flex');
+        }
       }
 
       function renderAdminItemsList() {
         adminItemsList.innerHTML = '';
-        const allMenuItems = document.querySelectorAll('.menu-item');
-
-        allMenuItems.forEach((itemEl) => {
-          const titleEl = itemEl.querySelector('h3');
-          const priceEl = itemEl.querySelector('.shrink-0.text-right span');
-          const category = itemEl.dataset.category;
-
+        menuItems.forEach((item) => {
           const row = document.createElement('div');
-          row.className = 'p-3 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col gap-2';
-
-          const topRow = document.createElement('div');
-          topRow.className = 'flex items-center justify-between gap-2';
-
-          const nameLabel = document.createElement('span');
-          nameLabel.className = 'text-xs font-semibold text-cream truncate';
-          nameLabel.textContent = `${titleEl.textContent} (${category})`;
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'text-[11px] text-red-400 hover:text-red-300 font-medium px-2 py-0.5 rounded bg-red-500/10';
-          delBtn.textContent = 'Delete';
-          delBtn.addEventListener('click', () => {
-            itemEl.remove();
-            updateCategoryCounts();
-            applyFilters();
-            renderAdminItemsList();
-            showToast('Item removed');
-          });
-
-          topRow.appendChild(nameLabel);
-          topRow.appendChild(delBtn);
-
-          const editRow = document.createElement('div');
-          editRow.className = 'flex items-center gap-2';
-
-          const priceInput = document.createElement('input');
-          priceInput.type = 'text';
-          priceInput.value = priceEl.textContent.trim().replace(/^₹/, '');
-          priceInput.className = 'flex-1 px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs text-cream focus:outline-none focus:border-amber-400';
-
-          const saveBtn = document.createElement('button');
-          saveBtn.type = 'button';
-          saveBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-semibold text-xs hover:bg-amber-500/30';
-          saveBtn.textContent = 'Save ₹';
-          saveBtn.addEventListener('click', () => {
-            const val = priceInput.value.trim();
-            if (!val) return;
-            priceEl.textContent = val.startsWith('₹') ? val : `₹${val}`;
-            showToast(`Updated ${titleEl.textContent}`);
-          });
-
-          editRow.appendChild(priceInput);
-          editRow.appendChild(saveBtn);
-
-          row.appendChild(topRow);
-          row.appendChild(editRow);
+          row.className = 'flex items-center gap-2 p-2.5 rounded-xl bg-[#241811] border border-amber-900/40';
+          row.innerHTML = `
+            <span class="text-lg shrink-0">${item.emoji || '🥤'}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-amber-50 truncate">${item.name}</p>
+              <p class="text-[10px] text-amber-300/60">${item.category}</p>
+            </div>
+            <input data-price-input="${item.id}" type="number" value="${item.price}" class="w-16 px-2 py-1 rounded-lg bg-[#1a110c] border border-amber-900/60 text-xs text-amber-300 font-bold text-center" />
+            <button data-save-price="${item.id}" type="button" class="px-2 py-1 rounded-lg bg-amber-500 text-[#120b07] text-[10px] font-extrabold">Save ₹</button>
+            <button data-del-item="${item.id}" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">🗑</button>
+          `;
           adminItemsList.appendChild(row);
+        });
+
+        adminItemsList.querySelectorAll('[data-save-price]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.savePrice;
+            const input = adminItemsList.querySelector(`[data-price-input="${id}"]`);
+            const newPrice = parseInt(input.value, 10);
+            if (!isNaN(newPrice) && newPrice > 0) {
+              const target = menuItems.find((i) => i.id === id);
+              if (target) {
+                target.price = newPrice;
+                saveMenuToStorage();
+                renderMenu();
+                showToast(`Updated price for ${target.name} to ₹${newPrice}/-`);
+              }
+            }
+          });
+        });
+
+        adminItemsList.querySelectorAll('[data-del-item]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delItem;
+            menuItems = menuItems.filter((i) => i.id !== id);
+            delete cart[id];
+            saveMenuToStorage();
+            renderTabs();
+            renderMenu();
+            updateCartBar();
+            renderAdminItemsList();
+            showToast('Item deleted from menu.');
+          });
         });
       }
 
-      // Open Login modal
       openAdminBtn.addEventListener('click', () => {
+        loginError.classList.add('hidden');
         ownerIdInput.value = '';
-        pinInput.value = '';
-        pinError.classList.add('hidden');
-        pinModal.classList.add('open');
-        setTimeout(() => ownerIdInput.focus(), 100);
+        ownerPassInput.value = '';
+        loginModal.classList.remove('hidden');
+        loginModal.classList.add('flex');
       });
 
-      closePinModal.addEventListener('click', () => pinModal.classList.remove('open'));
-      closeAdminModal.addEventListener('click', () => adminModal.classList.remove('open'));
-      doneAdminBtn.addEventListener('click', () => adminModal.classList.remove('open'));
+      closeLoginBtn.addEventListener('click', () => {
+        loginModal.classList.add('hidden');
+        loginModal.classList.remove('flex');
+      });
 
-      function verifyPin() {
-        if (ownerIdInput.value.trim() === OWNER_ID && pinInput.value === OWNER_PASS) {
-          pinModal.classList.remove('open');
+      submitLoginBtn.addEventListener('click', () => {
+        const id = ownerIdInput.value.trim();
+        const pass = ownerPassInput.value;
+        if (id === OWNER_ID && pass === OWNER_PASS) {
+          loginModal.classList.add('hidden');
+          loginModal.classList.remove('flex');
+          syncAdminPaymentUI();
           renderAdminItemsList();
-          adminModal.classList.add('open');
+          adminModal.classList.remove('hidden');
+          adminModal.classList.add('flex');
         } else {
-          pinError.classList.remove('hidden');
-          pinInput.value = '';
-          pinInput.focus();
+          loginError.classList.remove('hidden');
         }
-      }
-
-      submitPinBtn.addEventListener('click', verifyPin);
-      ownerIdInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') pinInput.focus();
-      });
-      pinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPin();
       });
 
-      // Add new item handler
-      addItemBtn.addEventListener('click', () => {
-        const cat = newCat.value;
-        const emoji = newEmoji.value.trim() || '🥤';
-        const name = newName.value.trim();
-        const desc = newDesc.value.trim() || 'Freshly prepared at Mara-Mari Juice Center';
-        const rawPrice = newPrice.value.trim();
-
-        if (!name || !rawPrice) {
-          showToast('Please enter item name & price');
-          return;
-        }
-
-        const priceText = rawPrice.startsWith('₹') ? rawPrice : `₹${rawPrice}`;
-        const targetSection = document.querySelector(`.category-section[data-category="${cat}"] .space-y-3`);
-        if (!targetSection) return;
-
-        const isMojito = cat === 'mojito';
-        const badgeColor = isMojito
-          ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-          : 'bg-amber-500/15 border-amber-400/30 text-amber-300';
-
-        const card = document.createElement('div');
-        card.className = 'menu-item glass-card rounded-2xl p-4 flex items-center justify-between gap-3 transition duration-200';
-        card.dataset.name = name.toLowerCase();
-        card.dataset.category = cat;
-        card.innerHTML = `
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-700/40 to-stone-900 border border-amber-500/25 flex items-center justify-center text-xl shrink-0">
-              ${emoji}
-            </div>
-            <div class="min-w-0">
-              <h3 class="font-semibold text-[15px] text-cream truncate">${name}</h3>
-              <p class="text-xs text-cream/55 mt-0.5">${desc}</p>
-            </div>
-          </div>
-          <div class="shrink-0 text-right">
-            <span class="inline-block px-3 py-1 rounded-full border font-bold text-sm ${badgeColor}">
-              ${priceText}
-            </span>
-          </div>
-        `;
-
-        targetSection.appendChild(card);
-        newName.value = '';
-        newDesc.value = '';
-        newPrice.value = '';
-        updateCategoryCounts();
-        applyFilters();
-        renderAdminItemsList();
-        attachOrderButton(card);
-        showToast(`Added ${name}!`);
+      closeAdminBtn.addEventListener('click', () => {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
       });
 
-      // =========================================
-      // CART, ORDER SELECTION & UPI PAYMENT FLOW
-      // =========================================
-      const cart = new Map(); // key: itemName -> { name, price, qty }
-
-      // Default payment settings (synced online for all customers)
-      let paymentSettings = {
-        upiId: '9082146774@upi',
-        qrDataUrl: ''
-      };
-
-      // Cloud storage setup so owner updates are permanent for every customer
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'maramari-juice-center';
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-
-      async function initCloudSync() {
-        try {
-          if (typeof __firebase_config === 'undefined') return;
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
-
-          if (!currentUser) return;
-
-          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop_settings', 'payment');
-          onSnapshot(
-            settingsRef,
-            (snap) => {
-              if (snap.exists()) {
-                const data = snap.data();
-                paymentSettings = {
-                  upiId: data.upiId || paymentSettings.upiId,
-                  qrDataUrl: data.qrDataUrl || ''
-                };
-                syncAdminPaymentUI();
-              }
-            },
-            (err) => {
-              console.error('Error syncing payment settings:', err);
-            }
-          );
-        } catch (err) {
-          console.error('Cloud sync unavailable:', err);
-        }
-      }
-
-      initCloudSync();
-
-      const floatingOrderBtn = document.getElementById('floating-order-btn');
-      const floatingOrderSummary = document.getElementById('floating-order-summary');
-      const floatingCallBtn = document.getElementById('floating-call-btn');
-
-      const paymentModal = document.getElementById('payment-modal');
-      const closePaymentModal = document.getElementById('close-payment-modal');
-      const cartItemsList = document.getElementById('cart-items-list');
-      const cartTotalAmount = document.getElementById('cart-total-amount');
-      const customerQrBox = document.getElementById('customer-qr-box');
-      const customerQrImg = document.getElementById('customer-qr-img');
-      const customerUpiLabel = document.getElementById('customer-upi-label');
-      const upiPermissionCheck = document.getElementById('upi-permission-check');
-      const upiPermissionError = document.getElementById('upi-permission-error');
-      const launchUpiBtn = document.getElementById('launch-upi-btn');
-      const clearCartBtn = document.getElementById('clear-cart-btn');
-
-      // Admin payment controls
-      const adminUpiId = document.getElementById('admin-upi-id');
-      const adminQrFile = document.getElementById('admin-qr-file');
-      const adminQrPreviewWrap = document.getElementById('admin-qr-preview-wrap');
-      const adminQrPreview = document.getElementById('admin-qr-preview');
-      const removeQrBtn = document.getElementById('remove-qr-btn');
-      const savePaymentSettingsBtn = document.getElementById('save-payment-settings-btn');
-
-      function parsePriceNumber(text) {
-        const match = String(text).match(/\d+/);
-        return match ? parseInt(match[0], 10) : 0;
-      }
-
-      function syncAdminPaymentUI() {
-        adminUpiId.value = paymentSettings.upiId || '';
-        if (paymentSettings.qrDataUrl) {
-          adminQrPreview.src = paymentSettings.qrDataUrl;
-          adminQrPreviewWrap.classList.remove('hidden');
-        } else {
-          adminQrPreview.src = '';
-          adminQrPreviewWrap.classList.add('hidden');
-        }
-      }
-
-      async function savePaymentSettings() {
-        if (!db || !currentUser) {
-          showToast('Saved locally (connect cloud to sync all phones)');
-          return;
-        }
-        try {
-          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop_settings', 'payment');
-          await setDoc(settingsRef, {
-            upiId: paymentSettings.upiId || '',
-            qrDataUrl: paymentSettings.qrDataUrl || ''
-          });
-          showToast('Payment QR & UPI saved for all customers!');
-        } catch (err) {
-          console.error('Failed to save payment settings:', err);
-          showToast('Error saving online. Please try again.');
-        }
-      }
-
-      adminQrFile.addEventListener('change', (e) => {
+      adminQrUpload.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -1412,150 +966,46 @@
 
       removeQrBtn.addEventListener('click', () => {
         paymentSettings.qrDataUrl = '';
-        adminQrFile.value = '';
+        adminQrUpload.value = '';
         syncAdminPaymentUI();
       });
 
-      savePaymentSettingsBtn.addEventListener('click', () => {
-        paymentSettings.upiId = adminUpiId.value.trim();
-        savePaymentSettings();
+      savePaymentBtn.addEventListener('click', () => {
+        paymentSettings.upiId = adminUpiInput.value.trim() || 'jagannathsahoo05081995@okhdfc';
+        savePaymentToStorage();
+        showToast('Payment settings saved!');
       });
 
-      function updateFloatingBar() {
-        let totalQty = 0;
-        let totalAmt = 0;
-        cart.forEach(entry => {
-          totalQty += entry.qty;
-          totalAmt += entry.price * entry.qty;
-        });
-
-        if (totalQty > 0) {
-          floatingOrderSummary.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'} • ₹${totalAmt}`;
-          floatingOrderBtn.classList.remove('hidden');
-          floatingCallBtn.classList.add('hidden');
-        } else {
-          floatingOrderBtn.classList.add('hidden');
-          floatingCallBtn.classList.remove('hidden');
-        }
-      }
-
-      function renderCartModal() {
-        cartItemsList.innerHTML = '';
-        let totalAmt = 0;
-
-        if (cart.size === 0) {
-          cartItemsList.innerHTML = '<p class="text-xs text-cream/55 text-center py-4">Your order is empty. Tap + Add on any drink.</p>';
-        } else {
-          cart.forEach((entry, key) => {
-            totalAmt += entry.price * entry.qty;
-            const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/10';
-            row.innerHTML = `
-              <div class="min-w-0">
-                <p class="text-xs font-semibold text-cream truncate">${entry.name}</p>
-                <p class="text-[11px] text-amber-300/85">₹${entry.price} × ${entry.qty} = ₹${entry.price * entry.qty}</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-action="dec" class="w-6 h-6 rounded-lg bg-white/10 text-cream text-xs font-bold hover:bg-white/20">−</button>
-                <span class="w-5 text-center text-xs font-bold text-cream">${entry.qty}</span>
-                <button type="button" data-action="inc" class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold hover:bg-amber-400/30">+</button>
-              </div>
-            `;
-            row.querySelector('[data-action="dec"]').addEventListener('click', () => {
-              entry.qty -= 1;
-              if (entry.qty <= 0) cart.delete(key);
-              updateFloatingBar();
-              renderCartModal();
-            });
-            row.querySelector('[data-action="inc"]').addEventListener('click', () => {
-              entry.qty += 1;
-              updateFloatingBar();
-              renderCartModal();
-            });
-            cartItemsList.appendChild(row);
-          });
-        }
-
-        cartTotalAmount.textContent = `₹${totalAmt}`;
-
-        if (paymentSettings.qrDataUrl) {
-          customerQrImg.src = paymentSettings.qrDataUrl;
-          customerUpiLabel.textContent = paymentSettings.upiId ? `UPI ID: ${paymentSettings.upiId}` : '';
-          customerQrBox.classList.remove('hidden');
-        } else {
-          customerQrBox.classList.add('hidden');
-        }
-      }
-
-      function attachOrderButton(itemEl) {
-        const rightBox = itemEl.querySelector('.shrink-0.text-right');
-        if (!rightBox || rightBox.querySelector('.add-to-order-btn')) return;
-
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'add-to-order-btn block ml-auto mt-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-400 hover:text-[#0F0A07] border border-white/15 text-[10px] font-bold text-cream/90 transition active:scale-95';
-        addBtn.textContent = '+ Add';
-
-        addBtn.addEventListener('click', () => {
-          const name = itemEl.querySelector('h3').textContent.trim();
-          const priceText = rightBox.querySelector('span').textContent.trim();
-          const price = parsePriceNumber(priceText);
-          if (cart.has(name)) {
-            cart.get(name).qty += 1;
-          } else {
-            cart.set(name, { name, price, qty: 1 });
-          }
-          updateFloatingBar();
-          showToast(`Added ${name} to order`);
-        });
-
-        rightBox.appendChild(addBtn);
-      }
-
-      // Attach "+ Add" buttons to all initial menu items
-      document.querySelectorAll('.menu-item').forEach(attachOrderButton);
-
-      // Sync admin payment UI when admin modal opens
-      openAdminBtn.addEventListener('click', syncAdminPaymentUI);
-
-      floatingOrderBtn.addEventListener('click', () => {
-        upiPermissionCheck.checked = false;
-        upiPermissionError.classList.add('hidden');
-        renderCartModal();
-        paymentModal.classList.add('open');
-      });
-
-      closePaymentModal.addEventListener('click', () => paymentModal.classList.remove('open'));
-      clearCartBtn.addEventListener('click', () => {
-        cart.clear();
-        updateFloatingBar();
-        renderCartModal();
-        paymentModal.classList.remove('open');
-      });
-
-      launchUpiBtn.addEventListener('click', () => {
-        let totalAmt = 0;
-        const names = [];
-        cart.forEach(entry => {
-          totalAmt += entry.price * entry.qty;
-          names.push(`${entry.name} x${entry.qty}`);
-        });
-
-        if (totalAmt <= 0) {
-          showToast('Add at least one item first');
+      addItemBtn.addEventListener('click', () => {
+        const name = newItemName.value.trim();
+        const price = parseInt(newItemPrice.value, 10);
+        if (!name || isNaN(price) || price <= 0) {
+          showToast('Please enter a valid item name and price.');
           return;
         }
-        if (!upiPermissionCheck.checked) {
-          upiPermissionError.classList.remove('hidden');
-          return;
-        }
-        upiPermissionError.classList.add('hidden');
-
-        const upiId = paymentSettings.upiId || '9082146774@upi';
-        const note = encodeURIComponent(`Mara-Mari Order: ${names.join(', ')}`);
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${totalAmt}&cu=INR&tn=${note}`;
-        window.location.href = upiUrl;
+        menuItems.push({
+          id: 'item_' + Date.now(),
+          category: newItemCat.value,
+          emoji: newItemEmoji.value.trim() || '🥤',
+          name,
+          price,
+          desc: newItemDesc.value.trim()
+        });
+        saveMenuToStorage();
+        newItemName.value = '';
+        newItemPrice.value = '';
+        newItemDesc.value = '';
+        renderTabs();
+        renderMenu();
+        renderAdminItemsList();
+        showToast(`Added "${name}" to the menu!`);
       });
+
+      // ---------- INITIALIZE ----------
+      renderTabs();
+      renderMenu();
+      updateCartBar();
+      window.addEventListener('load', startSplash);
     })();
   </script>
 </body>
