@@ -74,7 +74,7 @@
   </div>
 
   <!-- ==================== MAIN APP ==================== -->
-  <div id="app-content" class="min-h-screen flex flex-col pb-28">
+  <div id="app-content" class="min-h-screen flex flex-col">
 
     <!-- Header -->
     <header class="sticky top-0 z-30 bg-[#0f0a07]/85 backdrop-blur-xl border-b border-amber-900/40">
@@ -166,82 +166,6 @@
     </footer>
   </div>
 
-  <!-- ==================== FLOATING CART BAR ==================== -->
-  <div id="cart-bar" class="fixed bottom-4 left-4 right-4 z-30 hidden max-w-3xl mx-auto">
-    <button
-      id="open-cart-btn"
-      type="button"
-      class="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-[#120b07] shadow-2xl shadow-black/70 border border-amber-300/40 transition active:scale-[0.98]"
-    >
-      <div class="flex items-center gap-3">
-        <span id="cart-count-badge" class="w-7 h-7 rounded-full bg-[#120b07] text-amber-400 text-xs font-extrabold flex items-center justify-center">0</span>
-        <div class="text-left">
-          <p class="text-xs font-bold leading-tight">Your Order</p>
-          <p id="cart-total-label" class="text-sm font-black leading-tight">₹0/-</p>
-        </div>
-      </div>
-      <span class="text-sm font-extrabold">Pay Now →</span>
-    </button>
-  </div>
-
-  <!-- ==================== ORDER & UPI PAYMENT MODAL ==================== -->
-  <div id="cart-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-amber-50">Your Order &amp; Pay</h2>
-        <button id="close-cart-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
-      </div>
-
-      <!-- Order Items -->
-      <div id="cart-items-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-
-      <!-- Total Row -->
-      <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#241811] border border-amber-900/50">
-        <span class="text-sm font-semibold text-amber-200/80">Total Payable</span>
-        <span id="modal-total-amount" class="text-lg font-black text-amber-400">₹0/-</span>
-      </div>
-
-      <!-- Shop Payment QR Box (shown if uploaded by owner) -->
-      <div id="customer-qr-box" class="hidden flex-col items-center p-4 rounded-2xl bg-white text-slate-900 space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Scan to Pay</p>
-        <img id="customer-qr-img" src="" alt="Payment QR" class="w-44 h-44 object-contain rounded-xl border border-slate-200" />
-        <p id="customer-upi-label" class="text-xs font-semibold text-slate-600 hidden"></p>
-      </div>
-
-      <!-- Permission Checkbox -->
-      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#241811]/80 border border-amber-900/40 cursor-pointer">
-        <input id="upi-permission-check" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 rounded" />
-        <span class="text-xs text-amber-100/90 leading-relaxed">
-          I give permission to open my UPI payment app (GPay, PhonePe, Paytm, BHIM) to pay for this order.
-        </span>
-      </label>
-      <p id="upi-permission-error" class="hidden text-xs font-semibold text-rose-400">
-        Please tick the permission checkbox before proceeding to payment.
-      </p>
-
-      <!-- Action Buttons -->
-      <div class="flex gap-2.5 pt-1">
-        <button
-          id="clear-cart-btn"
-          type="button"
-          class="px-4 py-3 rounded-xl bg-[#2a1c14] hover:bg-[#38251a] text-amber-200 text-xs font-bold transition"
-        >
-          Clear
-        </button>
-        <button
-          id="go-payment-btn"
-          type="button"
-          class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#052e16] text-sm font-black shadow-lg transition active:scale-[0.98]"
-        >
-          Go for Payment ↗
-        </button>
-      </div>
-      <p class="text-[11px] text-amber-200/60 text-center leading-relaxed">
-        If your UPI app doesn't open or declines the browser link, open GPay/PhonePe directly and scan the shop's counter QR code.
-      </p>
-    </div>
-  </div>
-
   <!-- ==================== OWNER LOGIN MODAL ==================== -->
   <div id="login-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-6 space-y-4">
@@ -249,7 +173,7 @@
         <h2 class="text-lg font-extrabold text-amber-50">Owner Login</h2>
         <button id="close-login-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
       </div>
-      <p class="text-xs text-amber-200/70">Only the shop owner can edit prices, add items, or update the payment QR.</p>
+      <p class="text-xs text-amber-200/70">Only the shop owner can edit prices or add menu items.</p>
 
       <div class="space-y-3">
         <div>
@@ -279,7 +203,7 @@
     <div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#1a110c] border border-amber-800/50 shadow-2xl p-5 space-y-5">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-extrabold text-amber-50">Manage Menu &amp; Payments</h2>
+          <h2 class="text-lg font-extrabold text-amber-50">Manage Menu</h2>
           <p class="text-[11px] text-amber-300/70">Logged in as Jagganath Sahu</p>
         </div>
         <button id="close-admin-btn" type="button" class="w-8 h-8 rounded-full bg-[#2a1c14] text-amber-200 hover:text-white flex items-center justify-center text-sm">✕</button>
@@ -287,26 +211,6 @@
 
       <!-- Status Banner -->
       <div id="admin-toast" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold"></div>
-
-      <!-- Payment QR & UPI Settings -->
-      <div class="p-4 rounded-2xl bg-[#241811] border border-amber-900/50 space-y-3">
-        <h3 class="text-sm font-bold text-amber-200">💳 Payment QR &amp; UPI Settings</h3>
-        <div>
-          <label class="block text-[11px] font-semibold text-amber-200/70 mb-1">Owner UPI ID</label>
-          <input id="admin-upi-input" type="text" placeholder="e.g. yourname@okhdfc" class="w-full px-3 py-2 rounded-xl bg-[#1a110c] border border-amber-900/60 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-amber-200/70 mb-1">Upload Payment QR Image (Optional)</label>
-          <input id="admin-qr-upload" type="file" accept="image/*" class="w-full text-xs text-amber-200/80 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-[#120b07]" />
-        </div>
-        <div id="admin-qr-preview-wrap" class="hidden items-center gap-3">
-          <img id="admin-qr-preview" src="" alt="QR Preview" class="w-16 h-16 rounded-lg bg-white object-contain p-1" />
-          <button id="remove-qr-btn" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Remove QR</button>
-        </div>
-        <button id="save-payment-btn" type="button" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#120b07] text-xs font-extrabold transition">
-          Save Payment Details
-        </button>
-      </div>
 
       <!-- Add New Item Form -->
       <div class="p-4 rounded-2xl bg-[#241811] border border-amber-900/50 space-y-3">
@@ -366,27 +270,8 @@
         menuItems = [...DEFAULT_MENU];
       }
 
-      // Default payment settings (synced online for all customers)
-      let paymentSettings = {
-        upiId: 'jagannathsahoo05081995-1@okhdfcbank',
-        qrDataUrl: ''
-      };
-      try {
-        const savedPay = localStorage.getItem('mara_mari_payment');
-        if (savedPay) {
-          const parsed = JSON.parse(savedPay);
-          paymentSettings = {
-            upiId: parsed.upiId || 'jagannathsahoo05081995-1@okhdfcbank',
-            qrDataUrl: parsed.qrDataUrl || ''
-          };
-        }
-      } catch (e) {
-        // Ignore storage errors
-      }
-
       let activeCategory = 'All';
       let searchQuery = '';
-      let cart = {}; // { itemId: qty }
 
       // ---------- DOM ELEMENTS ----------
       const splashOverlay = document.getElementById('splash-overlay');
@@ -400,22 +285,6 @@
       const menuContainer = document.getElementById('menu-container');
       const emptyState = document.getElementById('empty-state');
 
-      const cartBar = document.getElementById('cart-bar');
-      const cartCountBadge = document.getElementById('cart-count-badge');
-      const cartTotalLabel = document.getElementById('cart-total-label');
-      const openCartBtn = document.getElementById('open-cart-btn');
-      const cartModal = document.getElementById('cart-modal');
-      const closeCartBtn = document.getElementById('close-cart-btn');
-      const cartItemsList = document.getElementById('cart-items-list');
-      const modalTotalAmount = document.getElementById('modal-total-amount');
-      const customerQrBox = document.getElementById('customer-qr-box');
-      const customerQrImg = document.getElementById('customer-qr-img');
-      const customerUpiLabel = document.getElementById('customer-upi-label');
-      const upiPermissionCheck = document.getElementById('upi-permission-check');
-      const upiPermissionError = document.getElementById('upi-permission-error');
-      const clearCartBtn = document.getElementById('clear-cart-btn');
-      const goPaymentBtn = document.getElementById('go-payment-btn');
-
       const openAdminBtn = document.getElementById('open-admin-btn');
       const loginModal = document.getElementById('login-modal');
       const closeLoginBtn = document.getElementById('close-login-btn');
@@ -427,12 +296,6 @@
       const adminModal = document.getElementById('admin-modal');
       const closeAdminBtn = document.getElementById('close-admin-btn');
       const adminToast = document.getElementById('admin-toast');
-      const adminUpiInput = document.getElementById('admin-upi-input');
-      const adminQrUpload = document.getElementById('admin-qr-upload');
-      const adminQrPreviewWrap = document.getElementById('admin-qr-preview-wrap');
-      const adminQrPreview = document.getElementById('admin-qr-preview');
-      const removeQrBtn = document.getElementById('remove-qr-btn');
-      const savePaymentBtn = document.getElementById('save-payment-btn');
 
       const newItemCat = document.getElementById('new-item-cat');
       const newItemEmoji = document.getElementById('new-item-emoji');
@@ -666,7 +529,6 @@
           grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
           grouped[cat].forEach((item) => {
-            const qty = cart[item.id] || 0;
             const card = document.createElement('div');
             card.className = 'flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#1b120d] border border-amber-900/45 hover:border-amber-600/50 transition shadow-sm';
             card.innerHTML = `
@@ -677,19 +539,10 @@
                 <div class="min-w-0">
                   <h3 class="text-sm font-bold text-amber-50 leading-snug">${item.name}</h3>
                   ${item.desc ? `<p class="text-[11px] text-amber-200/60 mt-0.5 line-clamp-2">${item.desc}</p>` : ''}
-                  <p class="text-sm font-black text-amber-400 mt-1.5">₹${item.price}/-</p>
                 </div>
               </div>
               <div class="shrink-0">
-                ${
-                  qty === 0
-                    ? `<button data-add="${item.id}" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-[#120b07] border border-amber-500/40 text-amber-300 text-xs font-extrabold transition active:scale-95">+ Add</button>`
-                    : `<div class="flex items-center gap-1.5 bg-[#2a1c14] border border-amber-500/50 rounded-xl p-1">
-                         <button data-dec="${item.id}" type="button" class="w-7 h-7 rounded-lg bg-[#1a110c] text-amber-300 text-sm font-bold">−</button>
-                         <span class="w-5 text-center text-xs font-black text-white">${qty}</span>
-                         <button data-inc="${item.id}" type="button" class="w-7 h-7 rounded-lg bg-amber-500 text-[#120b07] text-sm font-bold">+</button>
-                       </div>`
-                }
+                <span class="text-sm font-black text-amber-400">₹${item.price}/-</span>
               </div>
             `;
             grid.appendChild(card);
@@ -698,150 +551,11 @@
           section.appendChild(grid);
           menuContainer.appendChild(section);
         });
-
-        // Attach Add/Inc/Dec listeners
-        menuContainer.querySelectorAll('[data-add]').forEach((btn) => {
-          btn.addEventListener('click', () => updateCart(btn.dataset.add, 1));
-        });
-        menuContainer.querySelectorAll('[data-inc]').forEach((btn) => {
-          btn.addEventListener('click', () => updateCart(btn.dataset.inc, 1));
-        });
-        menuContainer.querySelectorAll('[data-dec]').forEach((btn) => {
-          btn.addEventListener('click', () => updateCart(btn.dataset.dec, -1));
-        });
       }
 
       searchInput.addEventListener('input', (e) => {
         searchQuery = e.target.value;
         renderMenu();
-      });
-
-      // ---------- CART & PAYMENT ----------
-      function getCartSummary() {
-        let totalQty = 0;
-        let totalAmt = 0;
-        const lines = [];
-        Object.keys(cart).forEach((id) => {
-          const item = menuItems.find((i) => i.id === id);
-          if (item && cart[id] > 0) {
-            totalQty += cart[id];
-            totalAmt += item.price * cart[id];
-            lines.push({ item, qty: cart[id] });
-          }
-        });
-        return { totalQty, totalAmt, lines };
-      }
-
-      function updateCart(itemId, delta) {
-        cart[itemId] = (cart[itemId] || 0) + delta;
-        if (cart[itemId] <= 0) delete cart[itemId];
-        renderMenu();
-        updateCartBar();
-      }
-
-      function updateCartBar() {
-        const { totalQty, totalAmt } = getCartSummary();
-        if (totalQty > 0) {
-          cartCountBadge.textContent = String(totalQty);
-          cartTotalLabel.textContent = `₹${totalAmt}/-`;
-          cartBar.classList.remove('hidden');
-        } else {
-          cartBar.classList.add('hidden');
-        }
-      }
-
-      function renderCartModal() {
-        const { totalAmt, lines } = getCartSummary();
-        cartItemsList.innerHTML = '';
-        lines.forEach(({ item, qty }) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-[#241811] border border-amber-900/40';
-          row.innerHTML = `
-            <div class="min-w-0 pr-2">
-              <p class="text-xs font-bold text-amber-50 truncate">${item.emoji || '🥤'} ${item.name}</p>
-              <p class="text-[11px] text-amber-300/70">₹${item.price} × ${qty} = ₹${item.price * qty}/-</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button data-mdec="${item.id}" type="button" class="w-6 h-6 rounded-lg bg-[#1a110c] text-amber-300 text-xs font-bold">−</button>
-              <span class="w-4 text-center text-xs font-bold text-white">${qty}</span>
-              <button data-minc="${item.id}" type="button" class="w-6 h-6 rounded-lg bg-amber-500 text-[#120b07] text-xs font-bold">+</button>
-            </div>
-          `;
-          cartItemsList.appendChild(row);
-        });
-
-        cartItemsList.querySelectorAll('[data-minc]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            updateCart(btn.dataset.minc, 1);
-            renderCartModal();
-          });
-        });
-        cartItemsList.querySelectorAll('[data-mdec]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            updateCart(btn.dataset.mdec, -1);
-            if (getCartSummary().totalQty === 0) {
-              closeCartModal();
-            } else {
-              renderCartModal();
-            }
-          });
-        });
-
-        modalTotalAmount.textContent = `₹${totalAmt}/-`;
-
-        if (paymentSettings.qrDataUrl) {
-          customerQrImg.src = paymentSettings.qrDataUrl;
-          customerUpiLabel.textContent = '';
-          customerQrBox.classList.remove('hidden');
-          customerQrBox.classList.add('flex');
-        } else {
-          customerQrBox.classList.add('hidden');
-          customerQrBox.classList.remove('flex');
-        }
-      }
-
-      function openCartModal() {
-        upiPermissionCheck.checked = false;
-        upiPermissionError.classList.add('hidden');
-        renderCartModal();
-        cartModal.classList.remove('hidden');
-        cartModal.classList.add('flex');
-      }
-
-      function closeCartModal() {
-        cartModal.classList.add('hidden');
-        cartModal.classList.remove('flex');
-      }
-
-      openCartBtn.addEventListener('click', openCartModal);
-      closeCartBtn.addEventListener('click', closeCartModal);
-      clearCartBtn.addEventListener('click', () => {
-        cart = {};
-        renderMenu();
-        updateCartBar();
-        closeCartModal();
-      });
-
-      goPaymentBtn.addEventListener('click', () => {
-        if (!upiPermissionCheck.checked) {
-          upiPermissionError.classList.remove('hidden');
-          return;
-        }
-        upiPermissionError.classList.add('hidden');
-        const { totalAmt } = getCartSummary();
-        if (totalAmt <= 0) return;
-
-        const upiId = (paymentSettings.upiId || 'jagannathsahoo05081995-1@okhdfcbank').trim();
-        const amount = Number(totalAmt).toFixed(2);
-        // Clean UPI deep link (no long tn= note, which often triggers declines on personal UPI IDs)
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Mara-Mari Juice Center')}&am=${amount}&cu=INR`;
-
-        const link = document.createElement('a');
-        link.href = upiUrl;
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
       });
 
       // ---------- OWNER LOGIN & ADMIN PANEL ----------
@@ -856,26 +570,6 @@
           localStorage.setItem('mara_mari_menu', JSON.stringify(menuItems));
         } catch (e) {
           // ignore
-        }
-      }
-
-      function savePaymentToStorage() {
-        try {
-          localStorage.setItem('mara_mari_payment', JSON.stringify(paymentSettings));
-        } catch (e) {
-          // ignore
-        }
-      }
-
-      function syncAdminPaymentUI() {
-        adminUpiInput.value = paymentSettings.upiId || '';
-        if (paymentSettings.qrDataUrl) {
-          adminQrPreview.src = paymentSettings.qrDataUrl;
-          adminQrPreviewWrap.classList.remove('hidden');
-          adminQrPreviewWrap.classList.add('flex');
-        } else {
-          adminQrPreviewWrap.classList.add('hidden');
-          adminQrPreviewWrap.classList.remove('flex');
         }
       }
 
@@ -918,11 +612,9 @@
           btn.addEventListener('click', () => {
             const id = btn.dataset.delItem;
             menuItems = menuItems.filter((i) => i.id !== id);
-            delete cart[id];
             saveMenuToStorage();
             renderTabs();
             renderMenu();
-            updateCartBar();
             renderAdminItemsList();
             showToast('Item deleted from menu.');
           });
@@ -948,7 +640,6 @@
         if (id === OWNER_ID && pass === OWNER_PASS) {
           loginModal.classList.add('hidden');
           loginModal.classList.remove('flex');
-          syncAdminPaymentUI();
           renderAdminItemsList();
           adminModal.classList.remove('hidden');
           adminModal.classList.add('flex');
@@ -960,29 +651,6 @@
       closeAdminBtn.addEventListener('click', () => {
         adminModal.classList.add('hidden');
         adminModal.classList.remove('flex');
-      });
-
-      adminQrUpload.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          paymentSettings.qrDataUrl = reader.result;
-          syncAdminPaymentUI();
-        };
-        reader.readAsDataURL(file);
-      });
-
-      removeQrBtn.addEventListener('click', () => {
-        paymentSettings.qrDataUrl = '';
-        adminQrUpload.value = '';
-        syncAdminPaymentUI();
-      });
-
-      savePaymentBtn.addEventListener('click', () => {
-        paymentSettings.upiId = adminUpiInput.value.trim() || 'jagannathsahoo05081995-1@okhdfcbank';
-        savePaymentToStorage();
-        showToast('Payment settings saved!');
       });
 
       addItemBtn.addEventListener('click', () => {
@@ -1013,7 +681,6 @@
       // ---------- INITIALIZE ----------
       renderTabs();
       renderMenu();
-      updateCartBar();
       window.addEventListener('load', startSplash);
     })();
   </script>
